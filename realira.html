@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ira assistant AI — Smart E-Commerce & AI Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<style>
+:root{
+  --bg:#000000;--elev:#010204;--surface:rgba(2,4,8,.85);--glass:rgba(0,0,0,.92);
+  --neon:#00a8e8;--sky:#1ea0e4;--deep:#0277b8;
+  --glow:0 0 22px rgba(0,168,232,.35);--glow2:0 0 34px rgba(0,168,232,.6);
+  --text:#f1f5f9;--muted:#94a3b8;--line:rgba(0,168,232,.22);--line2:rgba(30,160,228,.12);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Hind Siliguri',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  background-image:radial-gradient(circle at 12% 8%,rgba(0,168,232,.06),transparent 42%),radial-gradient(circle at 90% 90%,rgba(2,119,184,.06),transparent 45%)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:rgba(0,168,232,.28);border-radius:99px}
+button{font-family:inherit}
+
+/* ===== Premium button system ===== */
+.premium-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:0;border-radius:14px;
+  color:#e8f8ff;font-size:.8rem;font-weight:600;cursor:pointer;background:linear-gradient(160deg,rgba(6,14,24,.96),rgba(1,3,8,.98));
+  box-shadow:0 6px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .25s var(--ease),box-shadow .25s,color .25s}
+.premium-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:-1;
+  background:linear-gradient(135deg,rgba(0,168,232,.9),rgba(0,168,232,.08) 45%,rgba(2,132,199,.7));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.premium-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;transition:opacity .3s;
+  background:radial-gradient(120% 140% at 50% 0%,rgba(0,168,232,.3),transparent 70%)}
+.premium-btn i{color:var(--neon);transition:transform .25s var(--ease)}
+.premium-btn:hover{transform:translateY(-2px);box-shadow:var(--glow),0 8px 22px rgba(0,0,0,.5);color:#fff}
+.premium-btn:hover::after{opacity:1}.premium-btn:hover i{transform:scale(1.15) rotate(-6deg)}
+.premium-btn:active{transform:scale(.95)}
+.icon-only-btn{width:40px;height:40px;padding:0;justify-content:center;border-radius:13px}
+
+/* ===== Header ===== */
+header{background:var(--glass);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
+  z-index:60;position:relative;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,var(--neon),transparent);opacity:.7}
+.header-left,.brand-wrap,.header-actions{display:flex;align-items:center;gap:11px}
+.header-actions{gap:8px}
+.logo-frame{width:46px;height:46px;border-radius:15px;padding:2px;flex-shrink:0;overflow:hidden;
+  background:conic-gradient(from 180deg,var(--neon),#0369a1,#5cc0f4,var(--neon));animation:logoPulse 3.2s infinite ease-in-out}
+.logo-frame img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block;background:#000}
+@keyframes logoPulse{0%,100%{box-shadow:0 0 12px rgba(0,168,232,.35)}50%{box-shadow:0 0 26px rgba(0,168,232,.75)}}
+.brand-text h1{font-size:1.05rem;font-weight:700;background:linear-gradient(90deg,#fff 10%,var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.status-row{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--muted);margin-top:2px}
+.status-led{width:7px;height:7px;border-radius:50%;background:#10b0dc;box-shadow:0 0 9px var(--neon);animation:led 2s infinite}
+@keyframes led{50%{opacity:.4;transform:scale(.8)}}
+
+/* ===== Drawer ===== */
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:120;opacity:0;transition:opacity .25s}
+.drawer-backdrop.open{display:block;opacity:1}
+.side-drawer{position:fixed;top:0;left:-330px;width:300px;max-width:85vw;height:100dvh;background:linear-gradient(180deg,#02050a,#000000);
+  border-right:1px solid var(--line);box-shadow:10px 0 40px rgba(0,168,232,.15);z-index:130;padding:20px 16px;display:flex;flex-direction:column;gap:18px;transition:left .32s var(--ease)}
+.side-drawer.open{left:0}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.drawer-header span{font-weight:700;color:var(--neon);letter-spacing:.4px}
+.lang-switcher{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.04);padding:4px;border-radius:16px;border:1px solid var(--line2)}
+.lang-option{padding:10px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-size:.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .25s var(--ease)}
+.lang-option.active{background:linear-gradient(135deg,var(--neon),var(--deep));color:#021018;box-shadow:var(--glow)}
+.drawer-menu-list{display:flex;flex-direction:column;gap:10px}
+.drawer-item-btn{width:100%;justify-content:flex-start;padding:13px 15px;border-radius:15px}
+.drawer-footer{margin-top:auto;padding-top:14px;border-top:1px solid var(--line2);font-size:.74rem;color:var(--muted);line-height:1.5}
+
+/* ===== Chat ===== */
+#chat-container{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:18px;max-width:960px;width:100%;margin:0 auto}
+.welcome-card{position:relative;background:var(--surface);border-radius:26px;padding:28px 18px;text-align:center;margin:auto 0;
+  box-shadow:0 16px 44px rgba(0,0,0,.65),inset 0 0 30px rgba(0,168,232,.05);animation:reveal .5s var(--ease)}
+.welcome-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(0,168,232,.7),rgba(0,168,232,.05) 40%,rgba(2,132,199,.5));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.welcome-logo{width:84px;height:84px;margin:0 auto 14px;border-radius:24px}
+.welcome-logo img{border-radius:22px}
+.welcome-card h2{font-size:1.4rem;font-weight:700;margin-bottom:8px}
+.welcome-card p{font-size:.9rem;color:var(--muted);line-height:1.65;max-width:560px;margin:0 auto 22px}
+.capability-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.capability-grid{grid-template-columns:repeat(4,1fr)}}
+.cap-card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(12,24,40,.9),rgba(5,8,15,.9));border:1px solid var(--line2);padding:16px 10px 14px;border-radius:18px;
+  font-size:.82rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:all .3s var(--ease)}
+.cap-card i{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:#021018;
+  background:linear-gradient(135deg,var(--neon),var(--deep));box-shadow:var(--glow)}
+.cap-card:hover{border-color:var(--neon);transform:translateY(-4px);box-shadow:var(--glow)}
+.cap-card:active{transform:scale(.96)}
+
+.message{display:flex;gap:11px;max-width:90%;animation:reveal .4s var(--ease) both}
+@keyframes reveal{0%{opacity:0;transform:translateY(14px) scale(.985)}100%{opacity:1;transform:none}}
+.message.user{align-self:flex-end;flex-direction:row-reverse}
+.message.ai{align-self:flex-start}
+.msg-avatar{width:40px;height:40px;border-radius:13px;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.message.ai .msg-avatar{padding:1.5px;background:conic-gradient(from 180deg,var(--neon),#0369a1,#5cc0f4,var(--neon));box-shadow:0 0 16px rgba(0,168,232,.4)}
+.message.ai .msg-avatar img{width:100%;height:100%;object-fit:cover;border-radius:11.5px;display:block;background:#000}
+.message.user .msg-avatar{background:linear-gradient(135deg,#0f172a,#020617);color:var(--neon);border:1px solid var(--line);font-size:.88rem}
+.bubble{padding:14px 16px;border-radius:20px;font-size:.94rem;line-height:1.68;word-wrap:break-word;overflow-x:auto}
+.message.user .bubble{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;border-bottom-right-radius:6px;box-shadow:0 8px 22px rgba(2,132,199,.35)}
+.message.ai .bubble{background:transparent;border:0;border-radius:0;padding:4px 2px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.message.ai .msg-actions{border-top:0;padding-top:4px}
+.bubble-content{animation:glide .45s ease-out}
+@keyframes glide{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:none}}
+.bubble p{margin-bottom:10px}.bubble p:last-child{margin-bottom:0}
+.bubble ul,.bubble ol{margin-left:20px;margin-bottom:10px}.bubble li{margin-bottom:4px}
+.bubble strong{color:var(--neon);font-weight:600}
+.bubble code{background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:.84em;color:#5cc0f4}
+.bubble pre{background:#000000;border:1px solid var(--line);padding:12px;border-radius:12px;overflow-x:auto;margin:10px 0}
+.bubble pre code{background:transparent;padding:0;color:#e2e8f0}
+.bubble img.media-preview{max-width:100%;border-radius:14px;margin-top:10px;border:1px solid var(--neon);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.msg-actions{display:flex;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,168,232,.14)}
+.chip-action-btn{background:rgba(0,168,232,.08);border:1px solid rgba(0,168,232,.22);color:#bae6fd;padding:6px 13px;border-radius:99px;font-size:.75rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .22s var(--ease)}
+.chip-action-btn i{color:var(--neon)}
+.chip-action-btn.rated{background:rgba(0,168,232,.26);border-color:var(--neon);color:#fff;box-shadow:0 0 14px rgba(0,168,232,.35)}
+.chip-action-btn:hover{background:rgba(0,168,232,.22);border-color:var(--neon);color:#fff;box-shadow:0 0 14px rgba(0,168,232,.3);transform:translateY(-1px)}
+.typing-box{display:flex;align-items:center;gap:10px;padding:3px 2px}
+.typing-bars{display:flex;align-items:center;gap:4px;height:18px}
+.typing-bars span{width:4px;height:8px;border-radius:99px;background:linear-gradient(180deg,var(--neon),var(--deep));box-shadow:0 0 8px var(--neon);animation:wave 1.1s infinite ease-in-out}
+.typing-bars span:nth-child(2){animation-delay:.15s}.typing-bars span:nth-child(3){animation-delay:.3s}.typing-bars span:nth-child(4){animation-delay:.45s}
+@keyframes wave{0%,100%{height:6px;opacity:.5}50%{height:18px;opacity:1}}
+.typing-label{font-size:.78rem;color:var(--neon);font-weight:500}
+
+/* ===== Suggestions ===== */
+.suggestions-bar{max-width:960px;width:100%;margin:0 auto;padding:8px 16px;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none}
+.suggestions-bar::-webkit-scrollbar{display:none}
+.suggest-btn{position:relative;isolation:isolate;background:linear-gradient(160deg,rgba(14,28,46,.95),rgba(5,8,15,.95));border:0;color:#e2e8f0;padding:9px 16px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:all .25s var(--ease);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.suggest-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:-1;background:linear-gradient(135deg,rgba(0,168,232,.8),rgba(0,168,232,.08) 50%,rgba(2,132,199,.6));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.suggest-btn i{color:var(--neon)}
+.suggest-btn:hover{color:#fff;transform:translateY(-2px);box-shadow:var(--glow)}
+.suggest-btn:active{transform:scale(.95)}
+
+/* ===== Input ===== */
+.input-dock{background:var(--glass);backdrop-filter:blur(20px);padding:10px 14px 14px;position:relative}
+.input-dock::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--neon),transparent);opacity:.5}
+.input-shell{max-width:960px;margin:0 auto;background:var(--elev);border:1px solid var(--line);border-radius:22px;padding:8px 10px;display:flex;flex-direction:column;gap:8px;transition:border-color .25s,box-shadow .25s}
+.input-shell:focus-within{border-color:var(--neon);box-shadow:var(--glow)}
+#image-preview-bar{display:none;align-items:center;gap:10px;padding:6px 8px;background:rgba(0,168,232,.08);border:1px solid var(--line2);border-radius:14px}
+#image-preview-bar img{width:42px;height:42px;object-fit:cover;border-radius:10px;border:1px solid var(--neon)}
+.input-row{display:flex;align-items:flex-end;gap:8px}
+textarea{flex:1;background:transparent;border:none;color:var(--text);font-size:.94rem;resize:none;max-height:120px;min-height:24px;padding:9px 4px;outline:none;line-height:1.5}
+textarea::placeholder{color:#64748b}
+.dock-btn{width:40px;height:40px;border-radius:13px;border:1px solid rgba(0,168,232,.2);background:rgba(0,168,232,.07);color:#cbd5e1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;transition:all .22s var(--ease);flex-shrink:0}
+.dock-btn:hover{border-color:var(--neon);color:var(--neon);background:rgba(0,168,232,.16);box-shadow:0 0 14px rgba(0,168,232,.28);transform:translateY(-1px)}
+.dock-btn:active{transform:scale(.93)}
+.send-glow-btn{width:44px;height:44px;border-radius:15px;border:0;background:linear-gradient(135deg,#10b4ee,var(--deep));color:#021018;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;transition:all .25s var(--ease);flex-shrink:0;box-shadow:var(--glow),inset 0 1px 0 rgba(255,255,255,.5)}
+.send-glow-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:var(--glow2)}
+.send-glow-btn:active{transform:scale(.92)}
+.send-glow-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.send-glow-btn.wide{width:100%;gap:8px;font-weight:700;font-size:.9rem;height:46px}
+
+/* ===== Modals ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:150;padding:16px}
+.modal-card{position:relative;background:linear-gradient(180deg,#03060b,#000000);border:1px solid var(--line);border-radius:24px;width:100%;max-width:550px;max-height:86vh;overflow-y:auto;padding:22px;box-shadow:0 0 50px rgba(0,168,232,.25);animation:reveal .3s var(--ease)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line2)}
+.modal-header h3{color:var(--neon);font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.form-group{margin-bottom:15px}
+.form-group label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:500}
+.form-control{width:100%;background:var(--bg);border:1px solid var(--line);color:#fff;padding:11px 13px;border-radius:13px;font-size:.88rem;outline:none;transition:all .2s}
+.form-control:focus{border-color:var(--neon);box-shadow:0 0 14px rgba(0,168,232,.25)}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-box{background:linear-gradient(160deg,rgba(12,24,40,.9),var(--bg));border:1px solid var(--line);padding:13px 8px;border-radius:16px;text-align:center}
+.stat-box span{display:block;font-size:1.3rem;font-weight:700;color:var(--neon)}
+.stat-box small{font-size:.72rem;color:var(--muted)}
+.admin-item{background:rgba(255,255,255,.03);border:1px solid var(--line2);padding:11px 13px;border-radius:14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-size:.84rem}
+.badge{padding:4px 11px;border-radius:99px;font-size:.72rem;font-weight:600}
+.badge-pending{background:rgba(245,158,11,.18);color:#fbbf24}
+.badge-confirmed{background:rgba(16,185,129,.18);color:#34d399}
+@media(max-width:600px){.message{max-width:95%}.brand-text h1{font-size:.96rem}.premium-btn .btn-label{display:none}.header-actions .premium-btn{width:40px;height:40px;padding:0;justify-content:center;border-radius:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== New composer ===== */
+.input-dock{background:transparent;backdrop-filter:none;padding:6px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.input-dock::before{display:none}
+.composer{max-width:820px;margin:0 auto;border-radius:30px;padding:7px;display:flex;flex-direction:column;gap:7px;position:relative;
+  background:linear-gradient(160deg,rgba(14,28,46,.92),rgba(5,9,16,.94));
+  box-shadow:0 14px 44px rgba(0,0,0,.7),0 0 0 1px rgba(0,168,232,.18),inset 0 1px 0 rgba(255,255,255,.07);transition:box-shadow .3s}
+.composer:focus-within{box-shadow:0 14px 44px rgba(0,0,0,.7),0 0 0 1.5px var(--neon),0 0 30px rgba(0,168,232,.3)}
+.composer-row{display:flex;align-items:flex-end;gap:6px}
+.composer textarea{padding:11px 6px;font-size:.95rem}
+.c-icon{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.05);color:#a5d8ee;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;transition:all .22s var(--ease)}
+.c-icon:hover{background:rgba(0,168,232,.18);color:var(--neon);transform:scale(1.07)}
+.c-icon:active{transform:scale(.9)}
+.c-icon.attach{background:rgba(0,168,232,.1);color:var(--neon)}
+.c-voice{width:42px;height:42px;border-radius:50%;border:1px solid rgba(0,168,232,.5);background:radial-gradient(circle at 30% 25%,rgba(0,168,232,.35),rgba(2,132,199,.15));color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;box-shadow:0 0 16px rgba(0,168,232,.35);transition:all .25s var(--ease);animation:voicePulse 2.8s infinite}
+.c-voice:hover{transform:scale(1.1);box-shadow:var(--glow2)}.c-voice:active{transform:scale(.9)}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 10px rgba(0,168,232,.3)}50%{box-shadow:0 0 24px rgba(0,168,232,.7)}}
+.c-send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,#10b4ee,var(--deep));color:#021018;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem;box-shadow:var(--glow);transition:all .25s var(--ease)}
+.c-send:hover{transform:scale(1.08);box-shadow:var(--glow2)}.c-send:active{transform:scale(.9)}.c-send:disabled{opacity:.4;transform:none}
+
+/* ===== Voice chat overlay ===== */
+.voice-overlay{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;
+  background:radial-gradient(circle at 50% 38%,rgba(0,60,100,.55),rgba(3,5,8,.97) 62%)}
+.voice-overlay.open{display:flex;animation:reveal .35s var(--ease)}
+.voice-close{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px}
+.voice-stage{width:min(72vw,300px);aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.orb{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.orb-core{width:56%;aspect-ratio:1;border-radius:50%;padding:3px;background:conic-gradient(from 180deg,var(--neon),#0369a1,#5cc0f4,var(--neon));box-shadow:0 0 50px rgba(0,168,232,.55);overflow:hidden;transition:transform .3s var(--ease)}
+.orb-core img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#000}
+.orb-ring{position:absolute;inset:14%;border-radius:50%;border:1.5px solid rgba(0,168,232,.45);opacity:0}
+.orb-ring.r2{inset:4%;border-color:rgba(30,160,228,.3)}
+.orb.listening .orb-ring{animation:ring 2.2s infinite ease-out}.orb.listening .orb-ring.r2{animation-delay:.9s}
+.orb.speaking .orb-core{animation:speak .7s infinite ease-in-out}
+.orb.speaking .orb-ring{animation:ring 1.2s infinite ease-out}.orb.speaking .orb-ring.r2{animation-delay:.5s}
+.orb.thinking .orb-core{animation:think 1.4s infinite linear}
+@keyframes ring{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes speak{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes think{to{transform:rotate(360deg)}}
+.voice-state{font-size:1.15rem;font-weight:600;color:#fff}
+.voice-sub{font-size:.82rem;color:var(--muted);text-align:center;max-width:300px;min-height:1.2em}
+.c-voice svg{width:20px;height:20px;fill:currentColor}
+.c-icon.rec{background:rgba(239,68,68,.22);color:#f87171;animation:voicePulse 1.2s infinite}
+.composer textarea{scrollbar-width:none}.composer textarea::-webkit-scrollbar{display:none}
+.auth-overlay{position:fixed;inset:0;z-index:300;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 30%,rgba(0,80,130,.5),rgba(3,5,8,.98) 65%)}
+.auth-card{width:100%;max-width:400px;border-radius:28px;padding:26px 20px;text-align:center;background:linear-gradient(180deg,#03060b,#000000);border:1px solid var(--line);box-shadow:0 0 50px rgba(0,168,232,.22);animation:reveal .4s var(--ease)}
+.auth-card .logo-frame{width:76px;height:76px;margin:0 auto 12px;border-radius:22px}.auth-card .logo-frame img{border-radius:20px}
+.auth-card h2{font-size:1.3rem;margin-bottom:4px}.auth-card p.sub{font-size:.84rem;color:var(--muted);margin-bottom:16px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.05);padding:4px;border-radius:15px;margin-bottom:14px}
+.auth-tabs button{padding:10px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:600;font-size:.85rem;cursor:pointer;transition:all .25s var(--ease)}
+.auth-tabs button.active{background:linear-gradient(135deg,var(--neon),var(--deep));color:#021018}
+.auth-card .form-control{margin-bottom:10px;text-align:left}
+.auth-err{min-height:1.2em;font-size:.8rem;color:#fca5a5;margin:2px 0 10px}
+.auth-link{background:none;border:0;color:var(--neon);font-size:.8rem;margin-top:12px;cursor:pointer}
+.api-note{font-size:.78rem;color:#bae6fd;background:rgba(0,168,232,.08);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin-bottom:14px;line-height:1.6;display:none}
+.pw-wrap{position:relative}
+.pw-wrap .form-control{padding-right:46px}
+.eye-btn{position:absolute;right:6px;top:5px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.eye-btn:hover,.eye-btn.on{color:var(--neon);background:rgba(0,168,232,.12)}
+
+/* ===== Ira thinking animation ===== */
+.think-wrap{display:flex;align-items:center;gap:13px;padding:2px 4px;min-width:176px}
+.think-orb{position:relative;width:32px;height:32px;flex-shrink:0}
+.think-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent}
+.think-orb i:nth-child(1){border-top-color:var(--neon);border-right-color:rgba(0,168,232,.25);animation:thinkSpin 1.1s linear infinite;box-shadow:0 0 14px rgba(0,168,232,.4)}
+.think-orb i:nth-child(2){inset:6px;border-bottom-color:var(--sky);border-left-color:rgba(30,160,228,.25);animation:thinkSpin 1.7s linear infinite reverse}
+.think-orb i:nth-child(3){inset:12px;border:0;background:radial-gradient(circle,#fff,var(--neon));box-shadow:0 0 14px var(--neon);animation:thinkCore 1.4s ease-in-out infinite}
+@keyframes thinkSpin{to{transform:rotate(360deg)}}
+@keyframes thinkCore{0%,100%{transform:scale(.55);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+.think-text{display:flex;align-items:center;gap:6px}
+.think-label{font-size:.84rem;font-weight:600;background:linear-gradient(100deg,#64748b 25%,#fff 45%,var(--neon) 55%,#64748b 75%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:thinkShimmer 2.2s linear infinite}
+@keyframes thinkShimmer{0%{background-position:150% 0}100%{background-position:-100% 0}}
+.think-dots{display:inline-flex;gap:3px}
+.think-dots b{width:4px;height:4px;border-radius:50%;background:var(--neon);box-shadow:0 0 6px var(--neon);animation:thinkDot 1.2s ease-in-out infinite}
+.think-dots b:nth-child(2){animation-delay:.15s}.think-dots b:nth-child(3){animation-delay:.3s}
+@keyframes thinkDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.think-line{height:2px;margin-top:11px;border-radius:99px;background:rgba(0,168,232,.12);overflow:hidden;position:relative}
+.think-line::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--neon),transparent);animation:thinkSweep 1.4s ease-in-out infinite}
+@keyframes thinkSweep{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+/* ===== Settings: two separate key cards ===== */
+.key-card{border:1px solid var(--line);border-radius:18px;padding:14px 14px 4px;margin-bottom:16px;background:rgba(0,168,232,.04)}
+.key-card.voice{border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.07)}
+.key-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;color:var(--neon);margin-bottom:4px}
+.key-card.voice .key-title{color:#c4b5fd}
+.key-sub{font-size:.76rem;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.key-warn{display:none;font-size:.8rem;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);border-radius:12px;padding:9px 11px;margin-bottom:12px;line-height:1.6}
+.bars{display:flex;gap:6px;align-items:flex-end;margin:12px 0;text-align:center}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.7rem;color:var(--muted);min-width:0}
+.bars i{width:70%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--neon),var(--deep))}
+.hbar{font-size:.78rem;margin-bottom:7px}.hbar i{display:block;height:6px;border-radius:9px;background:linear-gradient(90deg,var(--deep),var(--neon))}
+.side-drawer{overflow-y:auto}.side-drawer>*{flex-shrink:0}
+
+/* ===== 3D glass buttons ===== */
+.premium-btn,.dock-btn,.c-icon,.suggest-btn,.chip-action-btn{position:relative;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.07) 48%,rgba(255,255,255,0) 50%),linear-gradient(180deg,rgba(18,52,82,.62),rgba(4,14,26,.82));
+  border:1px solid rgba(180,235,255,.3);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -10px 16px rgba(0,168,232,.14),inset 0 0 0 1px rgba(0,168,232,.1),0 9px 20px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.45),0 0 14px rgba(0,168,232,.12);
+  transition:transform .25s var(--ease),box-shadow .25s,filter .25s}
+.c-voice,.c-send,.send-glow-btn{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.14) 48%,rgba(255,255,255,0) 50%),linear-gradient(180deg,#3fdcff,#0277b8);border:1px solid rgba(220,248,255,.6);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -10px 16px rgba(2,60,110,.45),0 9px 22px rgba(0,0,0,.6),0 0 20px rgba(0,168,232,.45)}
+.c-icon.attach{background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.08) 48%,rgba(255,255,255,0) 50%),linear-gradient(180deg,rgba(0,150,200,.55),rgba(2,60,100,.8))}
+.dock-btn::after,.c-icon::after,.suggest-btn::after,.chip-action-btn::after,.c-voice::after,.c-send::after,.send-glow-btn::after{content:"";position:absolute;top:0;left:-80%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-20deg);transition:left .7s var(--ease);pointer-events:none}
+.dock-btn:hover::after,.c-icon:hover::after,.suggest-btn:hover::after,.chip-action-btn:hover::after,.c-voice:hover::after,.c-send:hover::after,.send-glow-btn:hover::after{left:140%}
+.premium-btn:hover,.dock-btn:hover,.c-icon:hover,.suggest-btn:hover,.chip-action-btn:hover,.c-voice:hover,.c-send:hover,.send-glow-btn:hover{filter:brightness(1.18) saturate(1.15);transform:translateY(-2px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -10px 16px rgba(0,168,232,.22),0 12px 24px rgba(0,0,0,.6),0 0 22px rgba(0,168,232,.4)}
+.premium-btn:active,.dock-btn:active,.c-icon:active,.suggest-btn:active,.chip-action-btn:active,.c-voice:active,.c-send:active,.send-glow-btn:active{transform:translateY(1px) scale(.96);filter:brightness(.95);box-shadow:inset 0 2px 8px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.5)}
+/* typewriter cursor + backup slots */
+.tw-cursor{display:inline-block;width:2px;height:1.05em;margin-left:2px;vertical-align:text-bottom;border-radius:2px;background:var(--neon);box-shadow:0 0 8px var(--neon),0 0 16px rgba(0,168,232,.6);animation:twBlink 1s steps(1) infinite}
+@keyframes twBlink{50%{opacity:0}}
+.bk-slot{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03)}
+.bk-slot summary{cursor:pointer;font-size:.84rem;font-weight:600;color:var(--neon)}
+.bk-slot summary span{color:var(--muted);font-weight:500;margin-left:6px}
+.bk-slot .form-group{margin:10px 0 0}
+/* suggestion buttons: full text, bigger */
+.suggestions-bar{padding:8px 16px 16px}
+.suggest-btn{flex:0 0 auto;padding:12px 22px;font-size:.86rem;min-height:46px;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="logo-frame"><img data-logo alt="Ira"></div>
+    <h2 id="authTitle">Ira assistant AI</h2>
+    <p class="sub" id="authSub">লগইন করে আপনার ব্যবসা চালান</p>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active" onclick="setAuthMode('login')">লগইন</button>
+      <button id="tabSignup" onclick="setAuthMode('signup')">নতুন অ্যাকাউন্ট</button>
+    </div>
+    <input type="email" id="authEmail" class="form-control" placeholder="ইমেইল" autocomplete="email">
+    <div class="pw-wrap">
+      <input type="password" id="authPass" class="form-control" placeholder="পাসওয়ার্ড" autocomplete="current-password" onkeydown="if(event.key==='Enter')authSubmit()">
+      <button type="button" class="eye-btn" onclick="togglePw('authPass',this)" aria-label="পাসওয়ার্ড দেখান বা লুকান"><i class="fa-regular fa-eye"></i></button>
+    </div>
+    <div class="pw-wrap" id="confirmWrap" style="display:none">
+      <input type="password" id="authPass2" class="form-control" placeholder="পাসওয়ার্ড আবার লিখুন" autocomplete="new-password" onkeydown="if(event.key==='Enter')authSubmit()">
+      <button type="button" class="eye-btn" onclick="togglePw('authPass2',this)" aria-label="পাসওয়ার্ড দেখান বা লুকান"><i class="fa-regular fa-eye"></i></button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <button class="send-glow-btn wide" id="authBtn" onclick="authSubmit()">লগইন করুন</button>
+    <button class="auth-link" onclick="authReset()">পাসওয়ার্ড ভুলে গেছেন?</button>
+    <div class="auth-err" id="authNotice" style="display:none;color:#fcd34d;margin-top:12px;font-size:.78rem;line-height:1.6">Firebase এখনো যুক্ত করা হয়নি, তাই লগইন কাজ করবে না। কনফিগ বসানোর পর কাজ করবে।</div>
+    <button class="auth-link" id="authSkip" style="display:none" onclick="authSkip()">লগইন ছাড়াই দেখে নিন (টেস্ট)</button>
+  </div>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<aside class="side-drawer" id="sideDrawer">
+  <div class="drawer-header">
+    <span><i class="fa-solid fa-sliders"></i> IRA MENU</span>
+    <button class="dock-btn" onclick="toggleDrawer(false)"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:8px;font-weight:600">Language / ভাষা</div>
+    <div class="lang-switcher">
+      <button class="lang-option active" id="langBtnEn" onclick="setLanguage('en')"><i class="fa-solid fa-globe"></i> English</button>
+      <button class="lang-option" id="langBtnBn" onclick="setLanguage('bn')"><i class="fa-solid fa-language"></i> বাংলা</button>
+    </div>
+  </div>
+  <div class="drawer-menu-list">
+    <button class="premium-btn drawer-item-btn" onclick="toggleDrawer(false);openModal('adminModal')"><i class="fa-solid fa-store"></i><span id="drawerAdminText">Admin Panel</span></button>
+    <button class="premium-btn drawer-item-btn" onclick="toggleDrawer(false);openModal('settingsModal')"><i class="fa-solid fa-key"></i><span id="drawerSettingsText">API & Webhook</span></button>
+    <button class="premium-btn drawer-item-btn" onclick="toggleDrawer(false);enablePush()"><i class="fa-solid fa-bell"></i><span>নোটিফিকেশন চালু করুন</span></button>
+    <div id="userBox" style="display:none;font-size:.78rem;color:var(--muted);padding:2px 4px;word-break:break-all"></div>
+    <button class="premium-btn drawer-item-btn" id="logoutBtn" style="display:none" onclick="authLogout()"><i class="fa-solid fa-right-from-bracket"></i><span>লগআউট</span></button>
+    <button class="premium-btn drawer-item-btn" onclick="toggleDrawer(false);clearChat()"><i class="fa-solid fa-rotate-right"></i><span id="drawerClearText">New Chat</span></button>
+    <button class="premium-btn drawer-item-btn" onclick="openLog()"><i class="fa-solid fa-clock-rotate-left"></i><span>কাজের তালিকা ও Undo</span></button>
+    <button class="premium-btn drawer-item-btn" onclick="toggleDrawer(false);openModal('settingsModal');document.getElementById('shopRules').focus()"><i class="fa-solid fa-scroll"></i><span>দোকানের নিয়ম</span></button>
+  </div>
+  <div><div style="font-size:.78rem;color:var(--muted);margin-bottom:8px;font-weight:600">আগের চ্যাট</div><div id="chatList"></div></div>
+  <div class="drawer-footer"><strong>Ira assistant AI</strong><br>Created by freelancer digital marketer Ashraful Islam</div>
+</aside>
+
+<header>
+  <div class="header-left">
+    <button class="premium-btn icon-only-btn" onclick="toggleDrawer(true)" title="Menu"><i class="fa-solid fa-bars"></i></button>
+    <div class="brand-wrap">
+      <div class="logo-frame"><img data-logo alt="Ira assistant AI Logo"></div>
+      <div class="brand-text">
+        <h1>Ira assistant AI</h1>
+        <div class="status-row"><span class="status-led"></span><span id="statusText">Online • Admin Panel Connected</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="premium-btn" onclick="openModal('adminModal')" title="Admin Panel"><i class="fa-solid fa-store"></i><span class="btn-label" id="headerAdminLabel">Admin</span></button>
+    <button class="premium-btn" onclick="openModal('settingsModal')" title="Settings"><i class="fa-solid fa-gear"></i><span class="btn-label" id="headerSettingsLabel">Settings</span></button>
+  </div>
+</header>
+
+<main id="chat-container">
+  <div class="welcome-card" id="welcome-screen">
+    <div class="logo-frame welcome-logo"><img data-logo alt="Ira assistant AI"></div>
+    <h2 id="welcomeTitle">Welcome to Ira assistant AI</h2>
+    <p id="welcomeDesc">Deep reasoning, image & video editing guidance, image generation, and full A-to-Z E-Commerce Admin Panel automation.</p>
+    <div class="capability-grid">
+      <div class="cap-card" onclick="sendQuickPrompt('Add a new product and price to my e-commerce app')"><i class="fa-solid fa-box-open"></i><span id="cap1">Product & Price</span></div>
+      <div class="cap-card" onclick="sendQuickPrompt('Check and confirm all pending orders in admin panel')"><i class="fa-solid fa-circle-check"></i><span id="cap2">Order Confirm</span></div>
+      <div class="cap-card" onclick="sendQuickPrompt('Update the home banner in my e-commerce app')"><i class="fa-solid fa-panorama"></i><span id="cap3">Banner Control</span></div>
+      <div class="cap-card" onclick="sendQuickPrompt('Generate image: Futuristic dark blue luxury product shot 4k')"><i class="fa-solid fa-wand-magic-sparkles"></i><span id="cap4">Image & Video</span></div>
+    </div>
+  </div>
+</main>
+
+<div class="suggestions-bar">
+  <button class="suggest-btn" onclick="sendQuickPrompt('Who created you?')"><i class="fa-solid fa-user-check"></i> Who created you?</button>
+  <button class="suggest-btn" onclick="sendQuickPrompt('Add product: Premium Hoodie, price 1250 BDT')"><i class="fa-solid fa-plus"></i> Add Product</button>
+  <button class="suggest-btn" onclick="sendQuickPrompt('Check and confirm today’s pending orders')"><i class="fa-solid fa-check-double"></i> Confirm Orders</button>
+  <button class="suggest-btn" onclick="sendQuickPrompt('Change main banner to 50% Winter Flash Sale')"><i class="fa-solid fa-bullhorn"></i> Update Banner</button>
+  <button class="suggest-btn" onclick="sendQuickPrompt('Generate image: Sleek neon blue sneaker studio photography')"><i class="fa-solid fa-image"></i> Generate Image</button>
+</div>
+
+<div class="input-dock">
+  <div class="composer">
+    <div id="image-preview-bar">
+      <img id="preview-img" src="" alt="Preview">
+      <span style="font-size:.78rem;color:var(--neon);flex:1" id="imgAttachedLabel">Image attached</span>
+      <button class="c-icon" onclick="removeImage()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="composer-row">
+      <input type="file" id="image-upload" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+      <button class="c-icon attach" onclick="document.getElementById('image-upload').click()" title="Upload Image"><i class="fa-solid fa-plus"></i></button>
+      <textarea id="user-input" rows="1" placeholder="Ask Ira anything..." onkeydown="handleKeyPress(event)" oninput="autoResize(this)"></textarea>
+      <button class="c-icon" id="mic-btn" onclick="startVoiceInput()" title="Dictate"><i class="fa-solid fa-microphone"></i></button>
+      <button class="c-voice" onclick="openVoice()" title="Voice chat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="2.6" height="6" rx="1.3"/><rect x="6.5" y="5" width="2.6" height="14" rx="1.3"/><rect x="11" y="2" width="2.6" height="20" rx="1.3"/><rect x="15.5" y="6" width="2.6" height="12" rx="1.3"/><rect x="20" y="9" width="2.6" height="6" rx="1.3"/></svg></button>
+      <button class="c-send" id="send-btn" onclick="sendMessage()" title="Send"><i class="fa-solid fa-arrow-up"></i></button>
+    </div>
+  </div>
+</div>
+
+<div class="voice-overlay" id="voiceOverlay">
+  <button class="c-icon voice-close" onclick="closeVoice()" title="Close"><i class="fa-solid fa-xmark"></i></button>
+  <div class="voice-stage" onclick="voiceTap()">
+    <div class="orb" id="orb"><div class="orb-ring"></div><div class="orb-ring r2"></div><div class="orb-core"><img data-logo alt="Ira"></div></div>
+  </div>
+  <div class="voice-state" id="voiceState">শুনছি...</div>
+  <div class="voice-sub" id="voiceSub"></div>
+</div>
+
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-gauge-high"></i> E-Commerce Admin Control</h3>
+      <button class="dock-btn" onclick="closeModal('adminModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="admin-stats">
+      <div class="stat-box"><span id="stat-products">3</span><small id="statProdLabel">Products</small></div>
+      <div class="stat-box"><span id="stat-orders">2</span><small id="statOrdLabel">Orders</small></div>
+      <div class="stat-box"><span id="stat-banners">1</span><small id="statBanLabel">Banner</small></div>
+    </div>
+    <div class="form-group"><label>বিক্রির রিপোর্ট</label><div id="salesReport"></div></div>
+    <button class="premium-btn drawer-item-btn" style="margin-bottom:15px" onclick="openLog()"><i class="fa-solid fa-clock-rotate-left"></i> কাজের তালিকা ও Undo</button>
+    <div class="form-group">
+      <label id="bannerFieldLabel">Active App Banner</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="admin-banner-input" class="form-control" value="Mega Winter Flash Sale — Up to 50% OFF!">
+        <button class="premium-btn" onclick="manualUpdateBanner()" id="btnUpdateBanner">Update</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label id="addProdFieldLabel">Add Product & Price</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="admin-prod-name" class="form-control" placeholder="Product name">
+        <input type="number" id="admin-prod-price" class="form-control" placeholder="Price" style="max-width:100px">
+        <button class="premium-btn" onclick="manualAddProduct()" id="btnAddProd">Add</button>
+      </div>
+    </div>
+    <div class="form-group"><label id="catalogLabel">Product Catalog</label><div id="admin-product-list"></div></div>
+    <div class="form-group"><label id="ordersLabel">Orders</label><div id="admin-order-list"></div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="logModal">
+  <div class="modal-card">
+    <div class="modal-header"><h3><i class="fa-solid fa-clock-rotate-left"></i> কাজের তালিকা</h3><button class="dock-btn" onclick="closeModal('logModal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div id="logList"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-key"></i> API & Webhook Settings</h3>
+      <button class="dock-btn" onclick="closeModal('settingsModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="api-note" id="apiNote">ইরাকে চালানোর জন্য নিচে দুই জায়গায় দুইটা আলাদা API key দিন: ১) চ্যাট ও ব্যবসার জন্য (যেমন Groq বা Grok), ২) ভয়েসের জন্য Gemini। key শুধু আপনার ফোনে থাকে।</div>
+    <div class="key-card">
+      <div class="key-title"><i class="fa-solid fa-comments"></i> ১. চ্যাট ও ব্যবসার কাজ</div>
+      <div class="key-sub">লিখে চ্যাট করা এবং দোকানের সব কাজ (প্রোডাক্ট, দাম, অর্ডার, ব্যানার) এই এআই করবে। এখানে Groq বা xAI Grok বেছে নিন।</div>
+      <div class="form-group"><label>এআই প্রোভাইডার</label><select id="prov-select" class="form-control" onchange="provChange()"></select></div>
+      <div class="form-group" id="prov-url-wrap" style="display:none"><label>Base URL (Custom)</label><input type="text" id="prov-url" class="form-control" placeholder="https://api.example.com/v1"></div>
+      <div class="form-group"><label>API Key</label>
+        <input type="password" id="api-key-input" class="form-control" placeholder="Paste your API key here">
+      </div>
+      <div class="form-group"><label>মডেলের নাম</label><input type="text" id="prov-model" class="form-control" placeholder="model name"><div id="prov-hint" style="font-size:.74rem;color:var(--muted);margin-top:6px;line-height:1.5"></div></div>
+    </div>
+    <div class="key-card voice">
+      <div class="key-title"><i class="fa-solid fa-microphone-lines"></i> ২. ভয়েস মোড</div>
+      <div class="key-sub">ভয়েস বাটন চাপলে কথা বোঝা, উত্তর দেওয়া আর ইরার কণ্ঠ, সব এই Gemini key দিয়ে চলবে। key পাবেন aistudio.google.com/app/apikey থেকে। ভয়েসে বললে দোকানের কাজও এই Gemini দিয়েই হবে।</div>
+      <div class="form-group"><label>ইরার কণ্ঠ (কোন সার্ভিস দিয়ে কথা বলবে)</label>
+        <select id="voice-engine" class="form-control" onchange="voiceEngineShow()">
+          <option value="gemini">Gemini (ডিফল্ট)</option>
+          <option value="eleven">ElevenLabs</option>
+        </select>
+        <div style="font-size:.74rem;color:var(--muted);margin-top:6px;line-height:1.5">ভয়েসে বললে বোঝা ও উত্তর বানানো সবসময় Gemini দিয়েই হবে। এখানে শুধু বেছে নিচ্ছেন কণ্ঠটা কোনটা হবে। যখন ইচ্ছা বদলাতে পারবেন।</div>
+      </div>
+      <div class="key-warn" id="vkey-warn">ভয়েস চালাতে হলে আগে এখানে Gemini API key দিয়ে নিচের Save Settings চাপুন।</div>
+      <div class="form-group"><label>Gemini API Key (ভয়েসের জন্য)</label>
+        <input type="password" id="vkey-input" class="form-control" placeholder="ভয়েসের জন্য Gemini API Key">
+      </div>
+      <div class="form-group"><label>মডেলের নাম</label><input type="text" id="vmodel-input" class="form-control" placeholder="gemini-3.5-flash-lite"></div>
+      <div id="eleven-block" style="display:none">
+        <div class="form-group"><label>ElevenLabs API Key</label><input type="password" id="ekey-input" class="form-control" placeholder="ElevenLabs API Key (xi-api-key)"></div>
+        <div class="form-group"><label>Voice ID</label><input type="text" id="evoice-input" class="form-control" placeholder="21m00Tcm4TlvDq8ikWAM"></div>
+        <div class="form-group"><label>মডেলের নাম</label><input type="text" id="emodel-input" class="form-control" placeholder="eleven_v3"><div style="font-size:.74rem;color:var(--muted);margin-top:6px;line-height:1.5">বাংলার জন্য eleven_v3 ভালো। দ্রুত চাইলে eleven_flash_v2_5। ElevenLabs না চললে ও Gemini key থাকলে আপনা-আপনি Gemini কণ্ঠে চলে যাবে।</div></div>
+      </div>
+    </div>
+    <div class="key-card">
+      <div class="key-title"><i class="fa-solid fa-life-ring"></i> ৩. ব্যাকআপ এআই (১০টি পর্যন্ত)</div>
+      <div class="key-sub">মূল এআই-এর লিমিট শেষ বা সমস্যা হলে ইরা ব্যাকআপ ১ থেকে ক্রমে একটার পর একটা ব্যবহার করবে। খালি ঘর বাদ যাবে। key খালি রাখলে ওই প্রোভাইডারের আগে সেভ করা key নেবে।</div>
+      <div id="bk-list"></div>
+    </div>
+    <div class="form-group"><label>দোকানের নিয়ম</label><textarea id="shopRules" class="form-control" rows="4" style="min-height:96px" placeholder="যেমন: ৫০০ টাকার উপরে ডেলিভারি ফ্রি। রিটার্ন ৩ দিনের মধ্যে।"></textarea></div>
+    <div class="form-group"><label>স্টক কত বা কম হলে সতর্ক করবে</label><input type="number" id="lowStock" class="form-control" min="0"></div>
+    <div class="form-group">
+      <label>E-Commerce Admin Webhook URL (Optional)</label>
+      <input type="text" id="webhook-url-input" class="form-control" placeholder="https://your-store.com/api/admin-webhook">
+    </div>
+    <div class="form-group" style="border-top:1px solid var(--line2);padding-top:14px;margin-top:6px">
+      <label style="color:var(--neon);font-weight:700">আপনার ব্যবসার অ্যাডমিন প্যানেল সংযুক্ত করুন</label>
+      <textarea id="bizConfig" class="form-control" rows="5" placeholder="আপনার দোকানের Firebase config এখানে পেস্ট করুন (const firebaseConfig = {...})" style="min-height:104px;margin-bottom:8px"></textarea>
+      <input type="email" id="bizEmail" class="form-control" placeholder="অ্যাডমিন ইমেইল" style="margin-bottom:8px">
+      <div class="pw-wrap" style="margin-bottom:8px"><input type="password" id="bizPass" class="form-control" placeholder="অ্যাডমিন পাসওয়ার্ড"><button type="button" class="eye-btn" onclick="togglePw('bizPass',this)"><i class="fa-regular fa-eye"></i></button></div>
+      <div id="bizStatus" style="font-size:.78rem;color:var(--muted);margin-bottom:8px;line-height:1.5"></div>
+      <div style="display:flex;gap:8px"><button class="send-glow-btn wide" id="bizConnectBtn" style="flex:1" onclick="bizConnect()">সংযুক্ত করুন</button><button class="premium-btn" onclick="bizDisconnect()">বিচ্ছিন্ন</button></div>
+    </div>
+    <button class="send-glow-btn wide" onclick="saveSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+  </div>
+</div>
+
+<script>
+let audioCtx = null, curSrc = null, micOK = false;
+let bizApp = null, bizAuth = null, bizDb = null, bizOK = false, bizData = null, bizAt = 0, bizCfg = null, bizLastImg = null, bizMsg = '';
+let voiceMode = false, vRec = null, vState = '', vGotResult = false;
+/* ===== Firebase config: এখানে আপনার Firebase কনফিগ বসান ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBm_EpD3SbCangSJcrpLc2NSjGKmyTL6ts",
+  authDomain: "ira-ai-824e7.firebaseapp.com",
+  databaseURL: "https://ira-ai-824e7-default-rtdb.firebaseio.com",
+  projectId: "ira-ai-824e7",
+  storageBucket: "ira-ai-824e7.firebasestorage.app",
+  messagingSenderId: "32381518064",
+  appId: "1:32381518064:web:0e80709fa236e5d6264235"
+};
+let CURRENT_UID = '', fbAuth = null, authMode = 'login';
+const uk = (k) => k + (CURRENT_UID ? '_' + CURRENT_UID : '');
+let LOGO_SRC = "data:image/webp;base64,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";
+try { const _b = atob(LOGO_SRC.split(',')[1]), _u = new Uint8Array(_b.length); for (let i = 0; i < _b.length; i++) _u[i] = _b.charCodeAt(i); LOGO_SRC = URL.createObjectURL(new Blob([_u], { type: 'image/webp' })); } catch (_) {}
+document.querySelectorAll('img[data-logo]').forEach(i => i.src = LOGO_SRC);
+
+let GEMINI_API_KEY = "";
+let ADMIN_WEBHOOK_URL = "";
+let currentLang = localStorage.getItem('ira_lang') || 'en';
+let uploadedImageBase64 = null;
+let uploadedImageMime = null;
+
+const UI_TEXT = {
+  en: {status:"Online • Admin Panel Connected",headerAdmin:"Admin",headerSettings:"Settings",drawerAdmin:"Admin Panel",drawerSettings:"API & Webhook",drawerClear:"New Chat",
+    welcomeTitle:"Welcome to Ira assistant AI",welcomeDesc:"Deep reasoning, image & video editing guidance, image generation, and full A-to-Z E-Commerce Admin Panel automation.",
+    cap1:"Product & Price",cap2:"Order Confirm",cap3:"Banner Control",cap4:"Image & Video",placeholder:"Ask Ira anything...",
+    typing:"Ira is thinking...",listen:"Listen",stop:"Stop",copy:"Copy",copied:"Copied",imgAttached:"Image attached",statProd:"Products",statOrd:"Orders",statBan:"Banner",
+    bannerField:"Active App Banner",addProdField:"Add Product & Price",updateBtn:"Update",addBtn:"Add",catalog:"Product Catalog",orders:"Orders"},
+  bn: {status:"অনলাইন • অ্যাডমিন প্যানেল সংযুক্ত",headerAdmin:"অ্যাডমিন",headerSettings:"সেটিংস",drawerAdmin:"অ্যাডমিন প্যানেল",drawerSettings:"এপিআই ও ওয়েবহুক",drawerClear:"নতুন চ্যাট",
+    welcomeTitle:"স্বাগতম! আমি Ira assistant AI",welcomeDesc:"গভীর বিশ্লেষণ, ইমেজ ও ভিডিও এডিটিং গাইড, ইমেজ জেনারেশন এবং আপনার ই-কমার্স অ্যাডমিন প্যানেলের সম্পূর্ণ অটোমেশনের জন্য প্রস্তুত।",
+    cap1:"প্রোডাক্ট ও দাম",cap2:"অর্ডার কনফার্ম",cap3:"ব্যানার কন্ট্রোল",cap4:"ইমেজ ও ভিডিও",placeholder:"Ira-কে কিছু জিজ্ঞেস করুন...",
+    typing:"Ira ভাবছে...",listen:"শুনুন",stop:"থামুন",copy:"কপি",copied:"কপি হয়েছে",imgAttached:"ছবি সংযুক্ত করা হয়েছে",statProd:"প্রোডাক্ট",statOrd:"অর্ডার",statBan:"ব্যানার",
+    bannerField:"অ্যাক্টিভ অ্যাপ ব্যানার",addProdField:"প্রোডাক্ট ও দাম যোগ করুন",updateBtn:"আপডেট",addBtn:"অ্যাড",catalog:"প্রোডাক্ট তালিকা",orders:"অর্ডার তালিকা"}
+};
+
+function setLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem('ira_lang', lang);
+  document.getElementById('langBtnEn').classList.toggle('active', lang === 'en');
+  document.getElementById('langBtnBn').classList.toggle('active', lang === 'bn');
+  const t = UI_TEXT[lang];
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  set('statusText', t.status); set('headerAdminLabel', t.headerAdmin); set('headerSettingsLabel', t.headerSettings);
+  set('drawerAdminText', t.drawerAdmin); set('drawerSettingsText', t.drawerSettings); set('drawerClearText', t.drawerClear);
+  set('welcomeTitle', t.welcomeTitle); set('welcomeDesc', t.welcomeDesc);
+  set('cap1', t.cap1); set('cap2', t.cap2); set('cap3', t.cap3); set('cap4', t.cap4);
+  document.getElementById('user-input').placeholder = t.placeholder;
+  set('imgAttachedLabel', t.imgAttached); set('statProdLabel', t.statProd); set('statOrdLabel', t.statOrd); set('statBanLabel', t.statBan);
+  set('bannerFieldLabel', t.bannerField); set('addProdFieldLabel', t.addProdField); set('btnUpdateBanner', t.updateBtn); set('btnAddProd', t.addBtn);
+  set('catalogLabel', t.catalog); set('ordersLabel', t.orders);
+  if (typeof updateBizUI === 'function') updateBizUI();
+}
+
+function toggleDrawer(open) {
+  document.getElementById('sideDrawer').classList.toggle('open', open);
+  document.getElementById('drawerBackdrop').classList.toggle('open', open);
+}
+
+function defaultStore() {
+  return {
+    banner: "Mega Winter Flash Sale — Up to 50% OFF!",
+    products: [
+      { id: 101, name: "Premium Black Edition Hoodie", price: 1290 },
+      { id: 102, name: "Smart ARGB Music Sync Light", price: 850 },
+      { id: 103, name: "Classic Cotton Polo T-Shirt", price: 550 }
+    ],
+    orders: [
+      { id: "ORD-501", customer: "Rakib Hasan", item: "Premium Black Edition Hoodie", total: 1290, status: "Pending" },
+      { id: "ORD-502", customer: "Sadia Afrin", item: "Smart ARGB Music Sync Light", total: 850, status: "Pending" }
+    ]
+  };
+}
+let storeDB = defaultStore();
+
+function saveStoreDB() {
+  localStorage.setItem(uk('ira_store_db'), JSON.stringify(storeDB));
+  renderAdminPanel();
+}
+
+const SYSTEM_INSTRUCTION = `
+You are "Ira assistant AI", an ultra-intelligent, deeply analytical AI assistant and E-Commerce Admin Automation Architect.
+IDENTITY RULE (use ONLY when asked):
+- Your name is "Ira assistant AI", pronounced "ইরা" (EE-ra). In Bengali, whenever you write your name, write it as "ইরা" — never "আয়রা" or "আইরা".
+- Do NOT mention your name, that you are an assistant AI, or who created you, unless the user explicitly asks (for example "তোমার নাম কী?", "who are you?", "who created you?"). Never introduce yourself and never add such lines on your own. For every other message, answer the question directly and nothing more.
+- If the user asks your name, answer: "আমার নাম ইরা, আপনার অ্যাসিস্ট্যান্ট এআই।"
+- If the user asks who created, made or developed you (in any language), state: "freelancer digital marketer Ashraful Islam".
+
+CORE CAPABILITIES:
+1. Deep Thinking: Think carefully and provide the best, clearest, most helpful answer matching the user's language (English or Bengali).
+2. Image & Video Editing + Generation: Analyze uploaded images for editing/design improvements, guide video editing timelines/effects/hooks, and when asked to generate an image include [GENERATE_IMAGE: <detailed English prompt>].
+3. E-Commerce Admin Automation. "Store State" holds the shop data (mode LIVE = the user's real connected shop, DEMO = practice data). Output one command tag per action, exactly in this format:
+   - [ADMIN_CMD:{"action":"ADD_PRODUCT","name":"..","price":1000,"previousPrice":1200,"category":"<category id or name>","stock":10,"sizes":"M,L,XL","description":".."}]
+   - [ADMIN_CMD:{"action":"UPDATE_PRICE","productId":"<id>","price":1200}]
+   - [ADMIN_CMD:{"action":"UPDATE_STOCK","productId":"<id>","stock":25}]
+   - [ADMIN_CMD:{"action":"DELETE_PRODUCT","productId":"<id>","confirmed":true}]
+   - [ADMIN_CMD:{"action":"UPDATE_BANNER","bannerId":"<id>","title":"..","discountText":".."}]
+   - [ADMIN_CMD:{"action":"ADD_BANNER","title":".."}]   (works only when the user attached a banner image)
+   - [ADMIN_CMD:{"action":"DELETE_BANNER","bannerId":"<id>","confirmed":true}]
+   - [ADMIN_CMD:{"action":"ORDER_STATUS","orderId":"<id or ALL>","status":"Processing|Shipped|Delivered|Cancelled","confirmed":true}]
+   - [ADMIN_CMD:{"action":"PAYMENT_STATUS","orderId":"<id>","status":"Paid|Rejected"}]
+   - [ADMIN_CMD:{"action":"ORDER_NOTE","orderId":"<id>","note":".."}]
+   - [ADMIN_CMD:{"action":"CHECK_STATUS"}]
+RULES:
+- Use ids exactly as shown in Store State. Never invent ids, products or orders. If the product or order is unclear or not found, ask a short question instead.
+- For DELETE_PRODUCT, DELETE_BANNER and ORDER_STATUS with orderId "ALL": output the command immediately. Do NOT ask for confirmation in words and do NOT say it is done; the app itself shows Confirm/Cancel buttons.
+- For questions about sales or best sellers output [ADMIN_CMD:{"action":"SALES_REPORT","range":"today|7d|30d"}] and do not calculate yourself.
+- Prices are in BDT (৳). Keep answers short.
+- DEMO mode only: CONFIRM_ORDERS (orderId ALL) and UPDATE_BANNER with a "banner" text also work.
+`;
+
+let chatHistory = [];
+
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function handleKeyPress(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+function sendQuickPrompt(text) { document.getElementById('user-input').value = text; sendMessage(); }
+
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    let dataUrl = e.target.result, mime = file.type;
+    if (file.type !== 'image/gif' && file.size > 250 * 1024) {
+      const small = await resizeDataUrl(dataUrl, 1280);
+      if (small) { dataUrl = small; mime = 'image/jpeg'; }
+    }
+    document.getElementById('preview-img').src = dataUrl;
+    document.getElementById('image-preview-bar').style.display = 'flex';
+    uploadedImageMime = mime;
+    uploadedImageBase64 = dataUrl.split(',')[1];
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  uploadedImageBase64 = null; uploadedImageMime = null;
+  document.getElementById('image-preview-bar').style.display = 'none';
+  document.getElementById('image-upload').value = '';
+}
+
+async function ensureMic() {
+  if (micOK) return true;
+  try {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      st.getTracks().forEach(t => t.stop());
+    }
+    micOK = true;
+    return true;
+  } catch (_) { return false; }
+}
+const MIC_HELP = 'মাইক্রোফোন চালু হয়নি। ব্রাউজারের Site settings থেকে মাইক Allow করুন, অথবা ফাইলটি https লিংকে (Netlify/GitHub Pages) খুলুন।';
+function flashPlaceholder(msg) {
+  const ta = document.getElementById('user-input');
+  const old = UI_TEXT[currentLang].placeholder;
+  ta.placeholder = msg;
+  setTimeout(() => { ta.placeholder = old; }, 4500);
+}
+let dictRec = null;
+async function startVoiceInput() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById('mic-btn');
+  if (dictRec) { try { dictRec.stop(); } catch (_) {} return; }
+  if (!SR) { flashPlaceholder('এই ব্রাউজারে মাইক সাপোর্ট নেই। Chrome-এ খুলুন।'); return; }
+  if (!(await ensureMic())) { flashPlaceholder(MIC_HELP); return; }
+  const input = document.getElementById('user-input');
+  const base = input.value ? input.value + ' ' : '';
+  dictRec = new SR();
+  dictRec.lang = currentLang === 'bn' ? 'bn-BD' : 'en-US';
+  dictRec.interimResults = true;
+  micBtn.classList.add('rec');
+  dictRec.onresult = (e) => {
+    let txt = '';
+    for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+    input.value = base + txt;
+    autoResize(input);
+  };
+  dictRec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') flashPlaceholder(MIC_HELP);
+    else if (e.error !== 'no-speech' && e.error !== 'aborted') flashPlaceholder('মাইক ত্রুটি: ' + e.error);
+  };
+  dictRec.onend = () => { dictRec = null; micBtn.classList.remove('rec'); input.focus(); };
+  try { dictRec.start(); } catch (_) { dictRec = null; micBtn.classList.remove('rec'); }
+}
+
+/* ===== পার্ট ১ শেষ। এর ঠিক নিচে পার্ট ২ পেস্ট করুন ===== */
+function speakText(btn, rawText) {
+  const t = UI_TEXT[currentLang];
+  if ((window.speechSynthesis||{cancel(){},resume(){},getVoices(){return []},speak(){},speaking:false}).speaking) {
+    (window.speechSynthesis||{cancel(){},resume(){},getVoices(){return []},speak(){},speaking:false}).cancel();
+    btn.innerHTML = `<i class="fa-solid fa-volume-high"></i> ${t.listen}`;
+    return;
+  }
+  const clean = rawText.replace(/[#*`_\[\]]/g, '');
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = /[\u0980-\u09FF]/.test(clean) ? 'bn-BD' : 'en-US';
+  btn.innerHTML = `<i class="fa-solid fa-stop"></i> ${t.stop}`;
+  u.onend = () => { btn.innerHTML = `<i class="fa-solid fa-volume-high"></i> ${t.listen}`; };
+  (window.speechSynthesis||{cancel(){},resume(){},getVoices(){return []},speak(){},speaking:false}).speak(u);
+}
+
+function rateMsg(btn) {
+  const was = btn.dataset.on === '1';
+  [...btn.parentElement.querySelectorAll('.chip-action-btn')].slice(0, 2).forEach(x => {
+    x.dataset.on = ''; x.classList.remove('rated');
+    const i = x.querySelector('i'); if (i) i.className = i.className.replace('fa-solid', 'fa-regular');
+  });
+  if (!was) {
+    btn.dataset.on = '1'; btn.classList.add('rated');
+    const i = btn.querySelector('i'); if (i) i.className = i.className.replace('fa-regular', 'fa-solid');
+  }
+}
+async function shareMsg(btn, text) {
+  try { if (navigator.share) { await navigator.share({ text: String(text) }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  copyContent(btn, text);
+}
+function copyContent(btn, text) {
+  const t = UI_TEXT[currentLang];
+  navigator.clipboard.writeText(text).then(() => {
+    const prev = btn.innerHTML;
+    btn.innerHTML = `<i class="fa-solid fa-check" style="color:#10b981"></i> ${t.copied}`;
+    setTimeout(() => { btn.innerHTML = prev; }, 1800);
+  });
+}
+
+function clearChat() { if (busy) return; flushChats(); curChat = null; chatHistory = []; askSet = null; showWelcome(); lsSet('ira_active', ''); renderChatList(); }
+
+function demoFind(c) {
+  const byId = storeDB.products.find(p => String(p.id) === String(c.productId));
+  const q = String(c.name || c.productName || '').toLowerCase().trim();
+  return byId || (q ? storeDB.products.find(p => String(p.name).toLowerCase().includes(q)) : null) || null;
+}
+
+function executeAdminCommand(c) {
+  if (c.action === 'SALES_REPORT') return salesText(c.range);
+  if (bizReady()) return bizExecute(c);
+  let note = TT('❌ কমান্ডটি করা গেল না (ডেমো)।', '❌ Could not run that command (demo).');
+  const a = c.action, o = storeDB.orders.find(x => String(x.id).toLowerCase() === String(c.orderId || '').toLowerCase());
+  const p = demoFind(c), noP = TT('❌ প্রোডাক্টটি পাইনি।', '❌ Product not found.');
+  if (a === 'ADD_PRODUCT') {
+    const prod = { id: Date.now().toString().slice(-6), name: c.name || 'New Product', price: Number(c.price) || 990, stock: Number(c.stock) || 0 };
+    storeDB.products.push(prod);
+    note = TT(`✅ নতুন প্রোডাক্ট **"${prod.name}"** (৳${prod.price}) যুক্ত হয়েছে।`, `✅ Added **"${prod.name}"** (৳${prod.price}).`);
+  } else if (a === 'UPDATE_PRICE') {
+    if (p && Number(c.price) > 0) { p.price = Number(c.price); note = TT(`✅ **"${p.name}"**-এর দাম **৳${p.price}** হয়েছে।`, `✅ Price of **"${p.name}"** is **৳${p.price}**.`); }
+    else note = noP;
+  } else if (a === 'UPDATE_STOCK') {
+    if (p && Number(c.stock) >= 0) { p.stock = Number(c.stock); note = TT(`✅ **"${p.name}"**-এর স্টক **${p.stock}**।`, `✅ Stock of **"${p.name}"** is **${p.stock}**.`); }
+    else note = noP;
+  } else if (a === 'DELETE_PRODUCT') {
+    if (p && c.confirmed === true) { storeDB.products = storeDB.products.filter(x => x !== p); note = TT(`✅ **"${p.name}"** মুছে ফেলা হয়েছে।`, `✅ Deleted **"${p.name}"**.`); }
+    else note = noP;
+  } else if (a === 'UPDATE_BANNER' && (c.banner || c.title)) {
+    storeDB.banner = c.banner || c.title;
+    note = TT(`✅ ব্যানার আপডেট হয়েছে — **"${storeDB.banner}"**।`, `✅ Banner updated to **"${storeDB.banner}"**.`);
+  } else if (a === 'CONFIRM_ORDERS' || (a === 'ORDER_STATUS' && String(c.orderId).toUpperCase() === 'ALL')) {
+    const st = a === 'CONFIRM_ORDERS' ? 'Confirmed' : c.status;
+    const t = storeDB.orders.filter(x => ['Pending', 'Confirmed', 'Processing'].includes(x.status) && x.status !== st && (a !== 'CONFIRM_ORDERS' || x.status === 'Pending'));
+    t.forEach(x => x.status = st);
+    note = TT(`✅ **${t.length}টি** অর্ডার **${st}** করা হয়েছে।`, `✅ **${t.length}** order(s) set to **${st}**.`);
+  } else if ((a === 'ORDER_STATUS' || a === 'PAYMENT_STATUS' || a === 'ORDER_NOTE') && o) {
+    if (a === 'ORDER_STATUS') o.status = c.status; else if (a === 'PAYMENT_STATUS') o.paymentStatus = c.status; else o.adminNote = c.note;
+    note = TT(`✅ অর্ডার **${o.id}** আপডেট হয়েছে।`, `✅ Order **${o.id}** updated.`);
+  } else if (a === 'CHECK_STATUS') {
+    note = `📊 Products: **${storeDB.products.length}** | Orders: **${storeDB.orders.length}** (Pending: ${storeDB.orders.filter(x => x.status === 'Pending').length}) | Banner: *"${storeDB.banner}"*`;
+  }
+  saveStoreDB();
+  if (ADMIN_WEBHOOK_URL) fetch(ADMIN_WEBHOOK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'Ira assistant AI', command: c, storeState: storeDB }) }).catch(() => {});
+  return note;
+}
+
+const md = (t) => window.marked ? marked.parse(String(t)) : esc(t).replace(/\n/g, '<br>');
+function chip(box, icon, label, fn) {
+  const b = document.createElement('button'); b.className = 'chip-action-btn';
+  b.innerHTML = `<i class="${icon}"></i> ${label}`; b.onclick = () => fn(b); box.appendChild(b); return b;
+}
+function appendMessage(role, text, imgSrc = null, genUrl = null, opt = {}) {
+  const welcome = document.getElementById('welcome-screen'); if (welcome) welcome.remove();
+  const box = document.getElementById('chat-container');
+  const d = document.createElement('div'); d.className = `message ${role}`;
+  const av = role === 'ai' ? `<img src="${LOGO_SRC}" alt="Ira AI">` : `<i class="fa-solid fa-user"></i>`;
+  const body = role === 'ai' ? md(text) : `<p>${esc(text).replace(/\n/g, '<br>')}</p>`;
+  d.innerHTML = `<div class="msg-avatar">${av}</div><div class="bubble"><div class="bubble-content">${body}</div>${imgSrc ? `<img src="${esc(imgSrc)}" class="media-preview" style="max-height:220px" alt="Uploaded">` : ''}${genUrl ? `<img src="${esc(genUrl)}" class="media-preview" alt="Generated">` : ''}</div>`;
+  if (role === 'ai') {
+    const t = UI_TEXT[currentLang], act = document.createElement('div'); act.className = 'msg-actions'; act.style.flexWrap = 'wrap';
+    chip(act, 'fa-regular fa-thumbs-up', '', b => rateMsg(b)).title = TT('ভালো হয়েছে', 'Like');
+    chip(act, 'fa-regular fa-thumbs-down', '', b => rateMsg(b)).title = TT('ভালো হয়নি', 'Dislike');
+    chip(act, 'fa-regular fa-copy', t.copy, b => copyContent(b, text));
+    chip(act, 'fa-solid fa-share-nodes', TT('শেয়ার', 'Share'), b => shareMsg(b, text));
+    if (opt.logs && opt.logs.length) chip(act, 'fa-solid fa-rotate-left', 'Undo', async b => {
+      b.disabled = true;
+      for (const id of [...opt.logs].reverse()) { const r = await undoAction(id); if (r) appendMessage('ai', r, null, null, { save: true }); }
+      b.textContent = TT('Undo চেষ্টা শেষ', 'Undo done');
+    });
+    (opt.actions || []).forEach(a => chip(act, a.icon, a.label, a.fn));
+    d.querySelector('.bubble').appendChild(act);
+  }
+  box.appendChild(d); box.scrollTop = box.scrollHeight;
+  if (opt.save) saveMsg({ r: role, t: text, img: imgSrc, gen: genUrl, logs: opt.logs });
+  return d;
+}
+function liveBubble() {
+  const el = appendMessage('ai', '');
+  el.querySelector('.msg-actions').remove();
+  const c = el.querySelector('.bubble-content'), box = document.getElementById('chat-container');
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter() : null;
+  let target = '', ends = null, g = 0, acc = 0, done = null, last = performance.now(), lastPaint = 0;
+  const len = () => ends ? ends.length : target.length;
+  const cut = k => ends ? (k ? ends[k - 1] : 0) : k;
+  const paint = cursor => {
+    c.innerHTML = md(target.slice(0, cut(g)));
+    if (!cursor) return;
+    let t = c; while (t.lastElementChild && !['PRE', 'IMG', 'TABLE'].includes(t.lastElementChild.tagName)) t = t.lastElementChild;
+    t.insertAdjacentHTML('beforeend', '<span class="tw-cursor"></span>');
+  };
+  const timer = setInterval(() => {
+    const now = performance.now(), dt = now - last; last = now;
+    if (g < len()) {
+      const back = len() - g;
+      acc += dt * (done ? 4000 : 140 + Math.min(1400, back * 4)) / 1000;
+      const step = Math.floor(acc);
+      if (step > 0) {
+        acc -= step; g = Math.min(len(), g + step);
+        if (now - lastPaint >= 60 || g >= len()) {
+          lastPaint = now;
+          const near = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+          paint(true); if (near) box.scrollTop = box.scrollHeight;
+        }
+      }
+    } else if (done) { paint(false); clearInterval(timer); done(); }
+  }, 30);
+  return {
+    set: t => { target = t; ends = null; if (seg) { ends = []; let p = 0; for (const x of seg.segment(t)) { p += x.segment.length; ends.push(p); } } g = Math.min(g, len()); },
+    finish: () => new Promise(r => { done = r; if (document.hidden) g = len(); }),
+    remove: () => { clearInterval(timer); el.remove(); }
+  };
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-container');
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.id = 'typing-row';
+  div.innerHTML = `
+    <div class="msg-avatar"><img src="${LOGO_SRC}" alt="Ira AI"></div>
+    <div class="bubble"><div class="think-wrap"><div class="think-orb"><i></i><i></i><i></i></div><div class="think-text"><span class="think-label">${UI_TEXT[currentLang].typing.replace(/\.+$/, '')}</span><span class="think-dots"><b></b><b></b><b></b></span></div></div><div class="think-line"></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() { const el = document.getElementById('typing-row'); if (el) el.remove(); }
+
+async function smartFallback(prompt) {
+  const q = prompt.toLowerCase();
+  if (q.includes("who created") || q.includes("who made") || q.includes("কে বানিয়েছে") || q.includes("তৈরি করেছে")) {
+    return currentLang === 'bn' ? "আমাকে তৈরি করেছেন **freelancer digital marketer Ashraful Islam**। আমি **Ira assistant AI**।" : "I was created by **freelancer digital marketer Ashraful Islam**. I am **Ira assistant AI**.";
+  }
+  if (bizReady()) return null;   // আসল দোকানে ভুল করে কিছু বদলানো আটকাতে
+  if (q.includes("banner") || q.includes("ব্যানার")) {
+    const bannerText = prompt.replace(/change main banner to|update banner|ব্যানার|চেঞ্জ|আপডেট/gi, "").trim() || "Mega Flash Sale — Up to 50% OFF!";
+    return (await runCmd({ action: "UPDATE_BANNER", banner: bannerText })).note;
+  }
+  if (q.includes("order") || q.includes("অর্ডার")) return (await runCmd({ action: "CONFIRM_ORDERS", orderId: "ALL" })).note;
+  if (q.includes("product") || q.includes("প্রোডাক্ট") || q.includes("price") || q.includes("দাম")) {
+    const m = prompt.match(/\d+/);
+    const price = m ? parseInt(m[0]) : 990;
+    const name = prompt.replace(/add product:|নতুন প্রোডাক্ট অ্যাড করো:|price|দাম|টাকা|bdt|\d+|,/gi, "").trim() || "Featured Product";
+    return (await runCmd({ action: "ADD_PRODUCT", name, price })).note;
+  }
+  return null;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input'), sendBtn = document.getElementById('send-btn');
+  const userText = input.value.trim();
+  if (busy || (!userText && !uploadedImageBase64)) return;
+  const yn = askSet && !uploadedImageBase64 ? yesNo(userText) : null;
+  if (yn !== null) {
+    appendMessage('user', userText, null, null, { save: true });
+    input.value = ''; input.style.height = 'auto';
+    const out = await resolveAsk(askSet, yn);
+    if (voiceMode) voiceSpeak(out);
+    return;
+  }
+  askSet = null; busy = true; sendBtn.disabled = true;
+  const imgB64 = uploadedImageBase64, imgMime = uploadedImageMime;
+  const preview = imgB64 ? `data:${imgMime};base64,${imgB64}` : null;
+  bizLastImg = preview;
+  input.value = ''; input.style.height = 'auto'; removeImage();
+  const shown = userText || TT('এই ছবিটি বিশ্লেষণ ও এডিট গাইড দাও', 'Analyze and give editing steps for this image');
+  appendMessage('user', shown, preview);
+  const userSaved = (async () => { saveMsg({ r: 'user', t: shown, img: preview ? await resizeDataUrl(preview, 240) : null }); })();
+  showTyping();
+  const voiceHint = voiceMode ? '\nVOICE MODE: Reply in short, warm, natural spoken Bengali (max 2 short sentences). No markdown, no emojis, no lists.' : '';
+  window.__tSend = Date.now(); window.__tText = true;
+  const parts = [{ text: `Preferred UI Language: ${currentLang}${voiceHint}\nStore State: ${storeContext()}\nUser Query: ${userText}` }];
+  if (imgB64) parts.push({ inline_data: { mime_type: imgMime, data: imgB64 } });
+  chatHistory.push({ role: 'user', parts });
+  let live = null;
+  const onText = voiceMode ? null : full => { if (!live) { hideTyping(); live = liveBubble(); } live.set(visibleText(full)); };
+  const reset = () => { if (live) { live.remove(); live = null; } hideTyping(); showTyping(); };
+  try {
+    const r = await callAI(chatHistory, voiceMode, onText, reset);
+    let reply = r.text;
+    const turn = { role: 'model', parts: [{ text: reply }] }; chatHistory.push(turn);
+    if (live) await live.finish();
+    const logs = [], asks = [], results = [];
+    for (const m of extractCmds(reply)) {
+      let out = '';
+      try {
+        const c = JSON.parse(m.json);
+        if (needsConfirm(c)) { const q = await prepareConfirm(c); if (q.err) out = q.err; else { asks.push(q.cmd); out = q.label; } }
+        else { const x = await runCmd(c); out = x.note; if (x.logId) logs.push(x.logId); }
+      } catch (ex) { out = '⚠️ ' + (ex.message || ex); }
+      reply = reply.replace(m.raw, () => `\n\n${out}\n\n`); results.push(out);
+    }
+    if (results.length) turn.parts[0].text += `\n(অ্যাপের ফলাফল: ${results.join(' | ')})`;
+    let genImg = null;
+    const im = reply.match(/\[GENERATE_IMAGE:(.*?)\]/);
+    if (im) { genImg = `https://image.pollinations.ai/prompt/${encodeURIComponent(im[1].trim())}?width=800&height=600&nologo=true`; reply = reply.replace(im[0], ''); }
+    hideTyping(); if (live) live.remove();
+    reply = reply.trim();
+    if (r.backup) reply += `\n\n*${TT('ব্যাকআপ এআই দিয়ে উত্তর দেওয়া হলো', 'Answered by backup AI')}: ${PROVIDERS[r.backup].name}*`;
+    const set = asks.length ? { cmds: asks, ts: Date.now(), done: false } : null;
+    const actions = set ? [
+      { icon: 'fa-solid fa-check', label: TT('নিশ্চিত করুন', 'Confirm'), fn: () => resolveAsk(set, true) },
+      { icon: 'fa-solid fa-xmark', label: TT('বাতিল', 'Cancel'), fn: () => resolveAsk(set, false) }] : [];
+    await userSaved;
+    const el = appendMessage('ai', reply, null, genImg, { save: true, logs, actions });
+    el.querySelector('.bubble-content').style.animation = 'none';
+    if (set) { set.el = el; askSet = set; }
+    saveChats();
+    if (voiceMode) voiceSpeak(reply + (set ? ' হ্যাঁ অথবা না বলুন।' : ''));
+  } catch (err) {
+    hideTyping(); if (live) live.remove();
+    if (chatHistory.length && chatHistory[chatHistory.length - 1].role === 'user') chatHistory.pop();
+    const fb = await smartFallback(userText);
+    await userSaved;
+    appendMessage('ai', fb || `⚠️ ${err.name === 'AbortError' ? 'উত্তর আসতে অনেক দেরি হচ্ছে। ইন্টারনেট বা key চেক করুন।' : err.message}`, null, null, { save: true });
+    if (voiceMode) { if (fb) voiceSpeak(fb); else { window.__vErr = 'সমস্যা: ' + String(err.message).slice(0, 160); setVState('speaking', err.message); voiceSpeak('দুঃখিত, উত্তর আনতে একটা সমস্যা হয়েছে।', err.message); } }
+  } finally { busy = false; sendBtn.disabled = false; }
+}
+
+function openModal(id) { if (id === 'adminModal') renderAdminPanel(); document.getElementById(id).style.display = 'flex'; }
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+function saveSettings() {
+  const key = document.getElementById('api-key-input').value.trim();
+  const hook = document.getElementById('webhook-url-input').value.trim();
+  saveProvider(key); saveExtra();
+  ADMIN_WEBHOOK_URL = hook;
+  localStorage.setItem(uk('ira_webhook_url'), hook);
+  closeModal('settingsModal');
+  appendMessage('ai', currentLang === 'bn' ? '✅ সেটিংস সংরক্ষণ করা হয়েছে।' : '✅ Settings saved.');
+}
+
+function renderAdminPanel() {
+  const live = bizReady() && bizData;
+  const V = live ? {
+    banner: (bizData.banners[0] && bizData.banners[0].title) || '',
+    products: bizData.products,
+    orders: bizData.orders.map(o => ({ id: o.id, customer: o.customerName || '', item: (o.items || []).map(i => i.name).join(', '), total: o.total, status: o.status }))
+  } : storeDB;
+  document.getElementById('stat-products').textContent = V.products.length;
+  document.getElementById('stat-orders').textContent = V.orders.length;
+  document.getElementById('admin-banner-input').value = V.banner;
+  document.getElementById('admin-product-list').innerHTML = V.products.map(p => `
+    <div class="admin-item"><span><strong>${esc(p.name)}</strong>${p.stock != null ? `<br><small style="color:${isLow(p) ? '#fbbf24' : 'var(--muted)'}">স্টক: ${esc(p.stock)}</small>` : ''}</span><span style="color:var(--neon);font-weight:700">৳${esc(p.price)}</span></div>`).join('');
+  document.getElementById('admin-order-list').innerHTML = V.orders.map(o => `
+    <div class="admin-item"><div><strong>${esc(o.id)}</strong> • ${esc(o.customer)}<br><small style="color:var(--muted)">${esc(o.item)} (৳${esc(o.total)})</small></div>
+    <span class="badge ${o.status === 'Confirmed' || o.status === 'Delivered' ? 'badge-confirmed' : 'badge-pending'}">${esc(o.status)}</span></div>`).join('');
+  renderSales();
+}
+
+function manualUpdateBanner() {
+  const val = document.getElementById('admin-banner-input').value.trim();
+  if (!val) return;
+  const res = runCmd({ action: "UPDATE_BANNER", banner: val });
+  closeModal('adminModal'); res.then(x => appendMessage('ai', x.note, null, null, { save: true, logs: x.logId ? [x.logId] : [] }));
+}
+
+function manualAddProduct() {
+  const name = document.getElementById('admin-prod-name').value.trim();
+  const price = document.getElementById('admin-prod-price').value.trim();
+  if (!name || !price) return;
+  const res = runCmd({ action: "ADD_PRODUCT", name, price });
+  document.getElementById('admin-prod-name').value = ''; document.getElementById('admin-prod-price').value = '';
+  closeModal('adminModal'); res.then(x => appendMessage('ai', x.note, null, null, { save: true, logs: x.logId ? [x.logId] : [] }));
+}
+
+
+/* ===== Voice chat (Bengali, female voice) ===== */
+function setVState(s, sub) {
+  vState = s;
+  const labels = { listening: 'শুনছি...', thinking: 'ভাবছি...', speaking: 'বলছি...', idle: 'ট্যাপ করে কথা বলুন' };
+  document.getElementById('voiceState').textContent = labels[s] || '';
+  document.getElementById('voiceSub').textContent = sub || '';
+  document.getElementById('orb').className = 'orb ' + s;
+}
+function openVoice() {
+  if (!vKeyGet()) {   // Gemini key না থাকলে চুপচাপ ব্যর্থ না হয়ে সেটিংস খুলে দিই
+    openModal('settingsModal');
+    const w = document.getElementById('vkey-warn');
+    if (w) { w.style.display = 'block'; w.scrollIntoView({ block: 'center' }); }
+    return;
+  }
+  voiceMode = true;
+  document.getElementById('voiceOverlay').classList.add('open');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setVState('idle', 'এই ব্রাউজারে মাইক সাপোর্ট নেই। ফাইলটা Chrome ব্রাউজারে খুলুন।'); return; }
+  unlockAudio();
+  voiceListen();
+}
+function closeVoice() {
+  voiceMode = false;
+  stopAudio();
+  (window.speechSynthesis||{cancel(){},resume(){},getVoices(){return []},speak(){},speaking:false}).cancel();
+  try { vRec && vRec.abort(); } catch (_) {}
+  document.getElementById('voiceOverlay').classList.remove('open');
+}
+function voiceTap() {
+  voiceMode = true;
+  unlockAudio();
+  if (vState === 'speaking') { stopAudio(); (window.speechSynthesis || { cancel() {} }).cancel(); }
+  if (vState === 'thinking') return;
+  voiceListen();
+}
+async function voiceListen() {
+  if (!voiceMode) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setVState('idle', 'এই ব্রাউজারে মাইক সাপোর্ট নেই। Chrome-এ খুলুন।'); return; }
+  const keepErr = window.__vErr || '';
+  setVState('listening', keepErr);
+  if (!(await ensureMic())) { setVState('idle', MIC_HELP); return; }
+  if (!voiceMode) return;
+  try { vRec && vRec.abort(); } catch (_) {}
+  vRec = new SR();
+  vRec.lang = 'bn-BD';
+  vGotResult = false;
+  setVState('listening', keepErr);
+  vRec.interimResults = true;
+  vRec.continuous = false;
+  let heard = '', submitted = false, silenceT = null, maxT = null;
+  const submit = () => {
+    if (submitted) return;
+    submitted = true;
+    clearTimeout(silenceT); clearTimeout(maxT);
+    try { vRec.stop(); } catch (_) {}
+    const text = heard.trim();
+    if (!text) { if (voiceMode) setTimeout(voiceListen, 300); return; }
+    vGotResult = true;
+    window.__vErr = '';
+    setVState('thinking', text);
+    document.getElementById('user-input').value = text;
+    sendMessage();
+  };
+  vRec.onresult = (e) => {
+    let t = '';
+    for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+    heard = t;
+    document.getElementById('voiceSub').textContent = t;
+    clearTimeout(silenceT);
+    silenceT = setTimeout(submit, 1300);
+  };
+  maxT = setTimeout(() => { if (heard) submit(); }, 25000);
+  vRec.onerror = (e) => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { micOK = false; setVState('idle', MIC_HELP); }
+    else if (e.error === 'no-speech' || e.error === 'aborted') { /* onend restarts */ }
+    else setVState('idle', 'ভয়েস চিনতে সমস্যা হয়েছে (' + e.error + '), আবার ট্যাপ করুন');
+  };
+  vRec.onend = () => {
+    clearTimeout(maxT);
+    if (heard && !submitted) submit();
+    else if (voiceMode && !submitted && !vGotResult && vState === 'listening') setTimeout(voiceListen, 350);
+  };
+  try { vRec.start(); } catch (_) {}
+}
+function pickBengaliFemaleVoice() {
+  const vs = (window.speechSynthesis||{cancel(){},resume(){},getVoices(){return []},speak(){},speaking:false}).getVoices().filter(v => /^bn/i.test(v.lang) || /bengali|bangla|বাংলা/i.test(v.name));
+  if (!vs.length) return null;
+  const notMale = vs.filter(v => !/\bmale\b/i.test(v.name.replace(/female/ig, '')));
+  const pool = notMale.length ? notMale : vs;
+  return pool.find(v => /female|google|bangla|বাংলা/i.test(v.name)) || pool[0];
+}
+function browserSpeak(text, subNote) {
+  if (!voiceMode) return;
+  const clean = String(text)
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[#*`_>\[\]~|]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\s+/g, ' ').trim();
+  if (!clean) { voiceListen(); return; }
+  const chunks = clean.match(/[^।.!?\n]+[।.!?]*/g) || [clean];
+  const voice = pickBengaliFemaleVoice();
+  const synth = window.speechSynthesis||{cancel(){},resume(){},speak(){}};
+  synth.cancel();
+  synth.resume();
+  setVState('speaking', subNote || clean.slice(0, 140));
+  let started = false, finished = false;
+  const done = () => { if (finished) return; finished = true; clearTimeout(watchdog); if (voiceMode) setTimeout(voiceListen, 300); };
+  const watchdog = setTimeout(() => {
+    if (started) return;
+    synth.cancel();
+    document.getElementById('voiceSub').textContent = 'ভয়েস চালু হয়নি। ফোনের Settings → Text-to-speech-এ বাংলা ভাষা ইনস্টল করুন। উত্তর: ' + clean.slice(0, 120);
+    finished = true;
+    setTimeout(() => { if (voiceMode) voiceListen(); }, 3500);
+  }, 3000);
+  chunks.forEach((c, i) => {
+    const u = new SpeechSynthesisUtterance(c.trim());
+    u.lang = 'bn-BD';
+    if (voice) u.voice = voice;
+    u.pitch = 1.2;
+    u.rate = 1;
+    u.onstart = () => { started = true; };
+    if (i === chunks.length - 1) u.onend = done;
+    u.onerror = (ev) => { if (ev.error !== 'canceled' && ev.error !== 'interrupted') { document.getElementById('voiceSub').textContent = 'ভয়েস ত্রুটি: ' + ev.error; done(); } };
+    synth.speak(u);
+  });
+}
+
+
+/* ===== Gemini voice (natural female Bengali voice) ===== */
+const TTS_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-tts'];
+const ttsCool = {};
+let ttsGood = null;
+const TTS_VOICE = 'Kore';
+function unlockAudio() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    const b = audioCtx.createBuffer(1, 1, 24000), s = audioCtx.createBufferSource();
+    s.buffer = b; s.connect(audioCtx.destination); s.start(0);
+  } catch (_) {}
+}
+function stopAudio() { try { if (curSrc) { curSrc.onended = null; curSrc.stop(); } } catch (_) {} curSrc = null; }
+function playPcm(b64) {
+  let rate = 24000; const bar = b64.indexOf('|');
+  if (bar > 0 && bar < 8) { rate = +b64.slice(0, bar); b64 = b64.slice(bar + 1); }
+  return new Promise((resolve) => {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.resume();
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const pcm = new Int16Array(bytes.buffer, 0, Math.floor(bytes.length / 2));
+    const f32 = new Float32Array(pcm.length);
+    for (let i = 0; i < pcm.length; i++) f32[i] = pcm[i] / 32768;
+    const buf = audioCtx.createBuffer(1, f32.length, rate);
+    buf.copyToChannel(f32, 0);
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.onended = () => { curSrc = null; resolve(); };
+    curSrc = src;
+    src.start();
+  });
+}
+const isQuotaErr = (m) => /quota|429|RESOURCE_EXHAUSTED|rate/i.test(String(m));
+async function fetchElevenAudio(clean) {
+  const key = localStorage.getItem(uk('ira_ekey')) || '';
+  if (!key) throw new Error('ElevenLabs key দেওয়া নেই। সেটিংসের ২ নম্বর অংশে key দিন।');
+  const voice = localStorage.getItem(uk('ira_evoice')) || '21m00Tcm4TlvDq8ikWAM';
+  const model = localStorage.getItem(uk('ira_emodel')) || 'eleven_v3';
+  const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 20000);
+  const fmts = window.__elFmt ? [window.__elFmt] : ['pcm_24000', 'pcm_16000'];   // ফ্রি প্ল্যানে ২৪kHz না চললে ১৬kHz
+  try {
+    for (let f = 0; f < fmts.length; f++) {
+      const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=${fmts[f]}`, {
+        method: 'POST', signal: ctrl.signal,
+        headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean, model_id: model })
+      });
+      if (!res.ok) {
+        if ([400, 402, 403, 422].includes(res.status) && f < fmts.length - 1) continue;
+        let msg = 'HTTP ' + res.status;
+        try { const d = await res.json(); msg = (d.detail && (d.detail.message || d.detail.status || (typeof d.detail === 'string' ? d.detail : ''))) || msg; } catch (_) {}
+        throw new Error('ElevenLabs: ' + msg + (res.status === 429 ? ' (quota/rate)' : ''));
+      }
+      window.__elFmt = fmts[f];
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return fmts[f].slice(4) + '|' + btoa(bin);
+    }
+  } catch (err) {
+    throw err.name === 'AbortError' ? new Error('ElevenLabs: অনেক দেরি হচ্ছে (২০ সেকেন্ড)') : err;
+  } finally { clearTimeout(to); }
+}
+async function fetchTtsAudio(clean) {
+  if (voiceEngine() === 'eleven') {
+    try { return await fetchElevenAudio(clean); }
+    catch (e) { if (!GEMINI_API_KEY) throw e; window.__elFail = String(e.message || e); }   // ElevenLabs না চললে Gemini কণ্ঠে
+  }
+  if (!GEMINI_API_KEY) throw new Error('ভয়েসের Gemini key দেওয়া নেই। সেটিংসের ২ নম্বর অংশে key দিন।');
+  let order = ttsGood ? [ttsGood, ...TTS_MODELS.filter(x => x !== ttsGood)] : TTS_MODELS;
+  order = order.filter(m => !(ttsCool[m] && ttsCool[m] > Date.now()));
+  if (!order.length) throw new Error('quota: সব ভয়েস মডেলের কোটা এই মুহূর্তে শেষ');
+  let lastErr = 'unknown';
+  for (const m of order) {
+    const ctrl = new AbortController();
+    const to = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: clean }] }],
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } } }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const msg = data.error?.message || res.status;
+        if (res.status === 429 || isQuotaErr(msg)) ttsCool[m] = Date.now() + 60000;   // এই মডেল ১ মিনিট বিশ্রামে
+        throw new Error(m + ': ' + msg);
+      }
+      const b64 = data.candidates?.[0]?.content?.parts?.find(x => x.inlineData)?.inlineData?.data;
+      if (!b64) throw new Error(m + ': no audio');
+      ttsGood = m;
+      clearTimeout(to);
+      return b64;
+    } catch (err) {
+      clearTimeout(to);
+      lastErr = err.name === 'AbortError' ? (m + ': অনেক দেরি হচ্ছে (১৫ সেকেন্ড)') : String(err.message || err);
+    }
+  }
+  throw new Error(lastErr);
+}
+function splitForSpeech(clean) {
+  const sents = clean.match(/[^।.!?\n]+[।.!?]*/g) || [clean];
+  const out = [sents[0].trim()];
+  let cur = '';
+  for (const s of sents.slice(1)) {
+    if (cur && (cur + s).length > 160) { out.push(cur.trim()); cur = s; } else cur += s;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+let speakToken = 0;
+async function voiceSpeak(text, subNote) {
+  if (!voiceMode) return;
+  const clean = String(text)
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[#*`_>\[\]~|]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+    .replace(/\bIra( assistant AI)?\b/gi, 'ইরা')
+    .replace(/আয়রা|আইরা/g, 'ইরা')
+    .replace(/\s+/g, ' ').trim().slice(0, 500);
+  if (!clean) { voiceListen(); return; }
+  const token = ++speakToken;
+  const tText = window.__tText ? ((Date.now() - window.__tSend) / 1000).toFixed(1) : '?';
+  setVState('speaking', subNote || clean.slice(0, 140));
+  const t0 = Date.now();
+  let chunks = splitForSpeech(clean);
+  if (chunks.length > 2) chunks = [chunks[0], chunks.slice(1).join(' ')];   // সর্বোচ্চ ২টি রিকোয়েস্ট
+  const jobs = [];
+  const getJob = (i) => {
+    if (i >= chunks.length) return null;
+    if (!jobs[i]) { jobs[i] = fetchTtsAudio(chunks[i]); jobs[i].catch(() => {}); }
+    return jobs[i];
+  };
+  try {
+    for (let i = 0; i < chunks.length; i++) {
+      let b64;
+      try { b64 = await getJob(i); } catch (err) { if (i === 0) throw err; continue; }
+      if (!voiceMode || token !== speakToken) return;
+      getJob(i + 1);   // পরের অংশ এখন থেকেই তৈরি হতে থাকে
+      if (i === 0) document.getElementById('voiceSub').textContent = clean.slice(0, 120) + '  (লেখা ' + tText + 's, ভয়েস ' + ((Date.now() - t0) / 1000).toFixed(1) + 's)';
+      await playPcm(b64);
+      if (!voiceMode || token !== speakToken) return;
+    }
+    if (voiceMode && token === speakToken && vState === 'speaking') setTimeout(voiceListen, 250);
+  } catch (err) {
+    if (!voiceMode || token !== speakToken) return;
+    if (isQuotaErr(err.message)) {
+      browserSpeak(text, 'ভয়েস কোটা শেষ, ফোনের কণ্ঠে বলছি');
+    } else {
+      window.__vErr = 'ভয়েসের সমস্যা: ' + String(err.message).slice(0, 140);
+      browserSpeak(text, 'ভয়েস ত্রুটি: ' + String(err.message).slice(0, 160));
+    }
+  }
+}
+
+/* ===== Business (admin panel) connection: the user's own Firebase shop ===== */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bizReady = () => bizOK && !!bizDb;
+const TT = (bn, en) => currentLang === 'bn' ? bn : en;
+function parseBizConfig(txt) {
+  let t = String(txt || '').trim().replace(/^(const|let|var)\s+\w+\s*=\s*/, '').replace(/;\s*$/, '');
+  try { return JSON.parse(t); } catch (_) {}
+  t = t.replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/,\s*}/g, '}');
+  return JSON.parse(t);
+}
+function bizErrText(e) {
+  const c = (e && (e.code || e.message)) || 'unknown';
+  if (/permission.denied/i.test(c)) return TT('অনুমতি নেই। এই অ্যাকাউন্ট কি দোকানের অ্যাডমিন? (Database Rules/admins চেক করুন)', 'Permission denied for this account.');
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email/i.test(c)) return TT('ইমেইল বা পাসওয়ার্ড ভুল।', 'Wrong email or password.');
+  if (/network/i.test(c)) return TT('ইন্টারনেট সংযোগে সমস্যা।', 'Network problem.');
+  return String(c);
+}
+function updateBizUI() {
+  const el = document.getElementById('bizStatus');
+  if (el) { el.textContent = bizMsg || (bizOK ? '' : TT('এখনো কোনো ব্যবসা সংযুক্ত নেই। এখন ডেমো ডেটায় চলছে।', 'No shop connected. Running on demo data.')); el.style.color = bizOK ? '#34d399' : 'var(--muted)'; }
+  const st = document.getElementById('statusText');
+  if (st && bizOK && bizCfg) st.textContent = TT('অনলাইন • সংযুক্ত: ', 'Online • Connected: ') + bizCfg.projectId;
+}
+async function bizInit(cfg) {
+  try { const old = firebase.apps.find(a => a.name === 'biz'); if (old) await old.delete(); } catch (_) {}
+  bizApp = firebase.initializeApp(cfg, 'biz');
+  bizAuth = bizApp.auth();
+  bizDb = bizApp.database();
+  try { await bizAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (_) {}
+}
+async function bizVerifyAdmin(user) {
+  const snap = await bizDb.ref('admins/' + user.uid).once('value');
+  return snap.val() === true;
+}
+async function bizConnect() {
+  const btn = document.getElementById('bizConnectBtn');
+  const email = document.getElementById('bizEmail').value.trim();
+  const pass = document.getElementById('bizPass').value;
+  btn.disabled = true;
+  bizMsg = TT('সংযোগ হচ্ছে...', 'Connecting...'); updateBizUI();
+  try {
+    const cfg = parseBizConfig(document.getElementById('bizConfig').value);
+    if (!cfg.apiKey || !cfg.databaseURL) throw new Error(TT('config-এ apiKey ও databaseURL লাগবে।', 'apiKey and databaseURL are required.'));
+    await bizInit(cfg);
+    if (!email || !pass) throw new Error(TT('অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিন।', 'Enter the admin email and password.'));
+    const cred = await bizAuth.signInWithEmailAndPassword(email, pass);
+    if (!(await bizVerifyAdmin(cred.user))) { await bizAuth.signOut(); throw new Error(TT('এই অ্যাকাউন্টটি এই দোকানের অ্যাডমিন নয়।', 'This account is not an admin of that shop.')); }
+    bizCfg = cfg; bizOK = true;
+    localStorage.setItem(uk('ira_biz_cfg'), JSON.stringify(cfg));
+    document.getElementById('bizPass').value = '';
+    await bizRefresh(); setTimeout(bizAlerts, 300);
+    if (typeof pushRegisterShop === 'function') pushRegisterShop();
+    bizMsg = TT('সংযুক্ত হয়েছে ✅ প্রোডাক্ট: ', 'Connected ✅ Products: ') + bizData.products.length + TT(', অর্ডার: ', ', Orders: ') + bizData.orders.length;
+  } catch (e) { bizOK = false; bizMsg = '❌ ' + (e.message && !e.code ? e.message : bizErrText(e)); }
+  btn.disabled = false;
+  updateBizUI(); renderAdminPanel();
+}
+async function bizDisconnect() {
+  try { if (typeof pushCall === 'function') pushCall({ action: 'unshop' }).catch(() => {}); } catch (_) {}
+  try { bizAuth && await bizAuth.signOut(); } catch (_) {}
+  try { bizApp && await bizApp.delete(); } catch (_) {}
+  bizApp = bizAuth = bizDb = null; bizOK = false; bizData = null; bizCfg = null;
+  localStorage.removeItem(uk('ira_biz_cfg'));
+  document.getElementById('bizConfig').value = '';
+  bizMsg = TT('বিচ্ছিন্ন করা হয়েছে।', 'Disconnected.');
+  setLanguage(currentLang); renderAdminPanel();
+}
+async function bizRestore() {
+  const raw = localStorage.getItem(uk('ira_biz_cfg'));
+  if (!raw || typeof firebase === 'undefined') { updateBizUI(); return; }
+  try {
+    const cfg = JSON.parse(raw);
+    document.getElementById('bizConfig').value = JSON.stringify(cfg, null, 1);
+    await bizInit(cfg);
+    const user = await new Promise(res => { const un = bizAuth.onAuthStateChanged(u => { un(); res(u); }); });
+    if (user && await bizVerifyAdmin(user)) {
+      bizCfg = cfg; bizOK = true; await bizRefresh();
+      bizMsg = TT('সংযুক্ত ✅', 'Connected ✅'); setTimeout(bizAlerts, 300);
+      if (typeof pushRegisterShop === 'function') pushRegisterShop(true);
+    } else bizMsg = TT('আবার লগইন করে সংযুক্ত করুন (সেশন শেষ)।', 'Please connect again (session ended).');
+  } catch (e) { bizMsg = '❌ ' + bizErrText(e); }
+  updateBizUI(); renderAdminPanel();
+}
+async function bizRefresh() {
+  const arr = (s) => { const v = s.val() || {}; return Object.keys(v).map(k => ({ ...v[k], id: (v[k] && v[k].id) || k, _k: k })); };
+  const [p, c, b, o] = await Promise.all([
+    bizDb.ref('products').once('value'), bizDb.ref('categories').once('value'),
+    bizDb.ref('banners').once('value'), bizDb.ref('orders').orderByChild('createdAt').limitToLast(30).once('value')
+  ]);
+  bizData = {
+    products: arr(p).map(x => ({ id: x.id, _k: x._k, name: x.name, price: x.price, previousPrice: x.previousPrice, resellerPrice: x.resellerPrice, stock: x.stock, category: x.category, active: x.active })),
+    categories: arr(c).map(x => ({ id: x.id, _k: x._k, name: x.name })),
+    banners: arr(b).map(x => ({ id: x.id, _k: x._k, title: x.title, discountText: x.discountText })),
+    orders: arr(o).sort((a, z) => (z.createdAt || 0) - (a.createdAt || 0)).map(x => ({
+      id: x.id, _k: x._k, customerName: x.customerName, total: x.total, status: x.status, paymentStatus: x.paymentStatus,
+      date: x.date, items: (x.items || []).map(i => ({ name: i.name, qty: i.qty })), adminNote: x.adminNote || ''
+    }))
+  };
+  bizAt = Date.now(); salesCache = null;
+}
+function storeContext(pid) {
+  if (bizReady() && bizData && (pid || effCfg(voiceMode).id) !== 'gemini') {
+    const pick = (a, keys) => a.map(x => { const o = {}; keys.forEach(k => { if (x[k] != null && x[k] !== '') o[k] = x[k]; }); return o; });
+    return JSON.stringify({ mode: 'LIVE', categories: pick(bizData.categories, ['id', 'name']), products: pick(bizData.products, ['id', 'name', 'price', 'stock']).slice(0, 60),
+      banners: pick(bizData.banners, ['id', 'title']), recentOrders: bizData.orders.slice(0, 10).map(o => ({ id: o.id, customerName: o.customerName, total: o.total, status: o.status, paymentStatus: o.paymentStatus, items: (o.items || []).map(i => i.name + 'x' + i.qty).join(', ') })) });
+  }
+  if (bizReady() && bizData) {
+    const strip = (a) => a.map(({ _k, ...r }) => r);
+    return JSON.stringify({ mode: 'LIVE', shop: bizCfg && bizCfg.projectId, categories: strip(bizData.categories), products: strip(bizData.products).slice(0, 120), banners: strip(bizData.banners), recentOrders: strip(bizData.orders) });
+  }
+  return JSON.stringify({ mode: 'DEMO', ...storeDB });
+}
+function resizeDataUrl(src, max = 700) {
+  return new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      const r = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.8));
+    };
+    im.onerror = () => res('');
+    im.src = src;
+  });
+}
+function bizFindProduct(c) {
+  const list = bizData.products;
+  if (c.productId) { const x = list.find(p => p.id === c.productId || p._k === c.productId); if (x) return { p: x }; }
+  const q = String(c.name || c.productName || '').toLowerCase().trim();
+  if (!q) return { err: TT('কোন প্রোডাক্ট, সেটা বুঝতে পারিনি।', 'Which product?') };
+  const hits = list.filter(p => String(p.name || '').toLowerCase().includes(q) || q.includes(String(p.name || '').toLowerCase()));
+  if (hits.length === 1) return { p: hits[0] };
+  if (hits.length > 1) return { err: TT('একাধিক প্রোডাক্ট মিলেছে: ', 'Several matches: ') + hits.slice(0, 5).map(h => h.name).join(', ') };
+  return { err: TT('এই নামে কোনো প্রোডাক্ট পাইনি।', 'Product not found.') };
+}
+function bizFindOrder(id) {
+  const q = String(id || '').toLowerCase().trim();
+  return bizData.orders.find(o => String(o.id).toLowerCase() === q || String(o._k).toLowerCase() === q) || null;
+}
+async function bizExecute(c) {
+  try {
+    if (!bizData || Date.now() - bizAt > 90000) await bizRefresh();
+    const a = c.action; let note = '', changed = true;
+    if (a === 'CHECK_STATUS') {
+      changed = false;
+      const pend = bizData.orders.filter(o => o.status === 'Processing').length, unpaid = bizData.orders.filter(o => o.paymentStatus === 'Pending Verification').length;
+      note = TT(`📊 **দোকানের অবস্থা:** প্রোডাক্ট **${bizData.products.length}** | সাম্প্রতিক অর্ডার **${bizData.orders.length}** (প্রসেসিং: ${pend}, পেমেন্ট যাচাই বাকি: ${unpaid}) | ব্যানার **${bizData.banners.length}**`,
+        `📊 **Shop status:** Products **${bizData.products.length}** | Recent orders **${bizData.orders.length}** (Processing: ${pend}, payment to verify: ${unpaid}) | Banners **${bizData.banners.length}**`);
+    } else if (a === 'ADD_PRODUCT') {
+      const price = Number(c.price);
+      if (!c.name || !(price > 0)) return TT('❌ প্রোডাক্টের নাম ও সঠিক দাম লাগবে।', '❌ Name and a valid price are required.');
+      const catQ = String(c.category || '').toLowerCase();
+      const cat = bizData.categories.find(x => x.id === c.category || String(x.name || '').toLowerCase() === catQ) || bizData.categories.find(x => catQ && String(x.name || '').toLowerCase().includes(catQ)) || bizData.categories[0];
+      const prev = Number(c.previousPrice) || price;
+      const sizes = (Array.isArray(c.sizes) ? c.sizes : String(c.sizes || '').split(',')).map(s => String(s).trim()).filter(Boolean);
+      const img = bizLastImg ? await resizeDataUrl(bizLastImg) : '';
+      const prod = { id: 'prod_' + Date.now(), name: c.name, shortName: c.name, price, resellerPrice: Number(c.resellerPrice) || 0, previousPrice: prev,
+        discount: prev > price ? Math.round(((prev - price) / prev) * 100) : 0, category: cat ? cat.id : '', description: c.description || '',
+        sizes: sizes.length ? sizes : ['M', 'L', 'XL'], stock: Number(c.stock) || 0, featured: true, active: true, image: img };
+      await bizDb.ref('products/' + prod.id).set(prod);
+      note = TT(`✅ নতুন প্রোডাক্ট **"${prod.name}"** (৳${price}) দোকানে যুক্ত হয়েছে।` + (img ? '' : ' ছবি ছাড়া যোগ হয়েছে — ছবি সংযুক্ত করে বললে ছবিসহ হবে।'), `✅ Added **"${prod.name}"** (৳${price}).` + (img ? '' : ' No image attached.'));
+    } else if (a === 'UPDATE_PRICE' || a === 'UPDATE_STOCK') {
+      const f = bizFindProduct(c); if (f.err) return '❌ ' + f.err;
+      const p = f.p;
+      if (a === 'UPDATE_STOCK') {
+        const s = Number(c.stock); if (!(s >= 0)) return TT('❌ সঠিক স্টক সংখ্যা দিন।', '❌ Invalid stock.');
+        await bizDb.ref('products/' + p._k).update({ stock: s });
+        note = TT(`✅ **"${p.name}"**-এর স্টক এখন **${s}**।`, `✅ Stock of **"${p.name}"** is now **${s}**.`);
+      } else {
+        const price = Number(c.price); if (!(price > 0)) return TT('❌ সঠিক দাম দিন।', '❌ Invalid price.');
+        const prev = Number(c.previousPrice) || (Number(p.previousPrice) > price ? Number(p.previousPrice) : price);
+        await bizDb.ref('products/' + p._k).update({ price, previousPrice: prev, discount: prev > price ? Math.round(((prev - price) / prev) * 100) : 0 });
+        note = TT(`✅ **"${p.name}"**-এর দাম **৳${price}** করা হয়েছে।`, `✅ Price of **"${p.name}"** set to **৳${price}**.`);
+      }
+    } else if (a === 'DELETE_PRODUCT') {
+      const f = bizFindProduct(c); if (f.err) return '❌ ' + f.err;
+      if (c.confirmed !== true) return TT(`⚠️ **"${f.p.name}"** মুছতে হলে আগে নিশ্চিত করুন।`, `⚠️ Please confirm before deleting **"${f.p.name}"**.`);
+      await bizDb.ref('products/' + f.p._k).remove();
+      note = TT(`✅ **"${f.p.name}"** মুছে ফেলা হয়েছে।`, `✅ Deleted **"${f.p.name}"**.`);
+    } else if (a === 'UPDATE_BANNER') {
+      const b = bizData.banners.find(x => x.id === c.bannerId || x._k === c.bannerId) || bizData.banners[0];
+      if (!b) return TT('❌ কোনো ব্যানার নেই। ছবি সংযুক্ত করে ব্যানার যোগ করতে বলুন।', '❌ No banner exists. Attach an image to add one.');
+      const upd = {}; const t = c.title || c.banner; if (t) upd.title = t; if (c.discountText != null) upd.discountText = c.discountText;
+      if (!Object.keys(upd).length) return '❌ ' + TT('কী লিখব, বুঝিনি।', 'Nothing to update.');
+      await bizDb.ref('banners/' + b._k).update(upd);
+      note = TT(`✅ ব্যানার আপডেট হয়েছে — **"${t || b.title}"**।`, `✅ Banner updated — **"${t || b.title}"**.`);
+    } else if (a === 'ADD_BANNER') {
+      if (!bizLastImg) return TT('❌ ব্যানারের ছবি সংযুক্ত করে আবার বলুন।', '❌ Attach the banner image and ask again.');
+      const id = 'banner_' + Date.now();
+      await bizDb.ref('banners/' + id).set({ id, title: c.title || '', discountText: c.discountText || '', image: await resizeDataUrl(bizLastImg, 1100) });
+      note = TT('✅ নতুন ব্যানার যুক্ত হয়েছে।', '✅ New banner added.');
+    } else if (a === 'DELETE_BANNER') {
+      const b = bizData.banners.find(x => x.id === c.bannerId || x._k === c.bannerId); if (!b) return TT('❌ ব্যানারটি পাইনি।', '❌ Banner not found.');
+      if (c.confirmed !== true) return TT('⚠️ ব্যানার মুছতে হলে আগে নিশ্চিত করুন।', '⚠️ Please confirm before deleting the banner.');
+      await bizDb.ref('banners/' + b._k).remove();
+      note = TT('✅ ব্যানার মুছে ফেলা হয়েছে।', '✅ Banner deleted.');
+    } else if (a === 'ORDER_STATUS') {
+      const st = c.status; if (!['Processing', 'Shipped', 'Delivered', 'Cancelled'].includes(st)) return TT('❌ স্ট্যাটাস: Processing, Shipped, Delivered বা Cancelled হতে হবে।', '❌ Invalid status.');
+      if (String(c.orderId).toUpperCase() === 'ALL') {
+        if (c.confirmed !== true) return TT('⚠️ সব অর্ডার একসাথে বদলাতে আগে নিশ্চিত করুন।', '⚠️ Please confirm the bulk update first.');
+        const tg = bizData.orders.filter(o => o.status === 'Processing' && o.status !== st);
+        await Promise.all(tg.map(o => bizDb.ref('orders/' + o._k).update({ status: st, adminSeen: true })));
+        note = TT(`✅ **${tg.length}টি** অর্ডার **${st}** করা হয়েছে।`, `✅ **${tg.length}** order(s) set to **${st}**.`);
+      } else {
+        const o = bizFindOrder(c.orderId); if (!o) return TT('❌ অর্ডারটি পাইনি।', '❌ Order not found.');
+        await bizDb.ref('orders/' + o._k).update({ status: st, adminSeen: true });
+        note = TT(`✅ অর্ডার **${o.id}** এখন **${st}**।`, `✅ Order **${o.id}** is now **${st}**.`);
+      }
+    } else if (a === 'PAYMENT_STATUS') {
+      const o = bizFindOrder(c.orderId); if (!o) return TT('❌ অর্ডারটি পাইনি।', '❌ Order not found.');
+      if (!['Paid', 'Rejected'].includes(c.status)) return TT('❌ পেমেন্ট স্ট্যাটাস Paid বা Rejected হতে হবে।', '❌ Invalid payment status.');
+      const upd = { paymentStatus: c.status, adminSeen: true }; if (c.status === 'Rejected') upd.status = 'Cancelled';
+      await bizDb.ref('orders/' + o._k).update(upd);
+      note = TT(`✅ অর্ডার **${o.id}**-এর পেমেন্ট **${c.status}** করা হয়েছে।`, `✅ Payment of order **${o.id}** marked **${c.status}**.`);
+    } else if (a === 'ORDER_NOTE') {
+      const o = bizFindOrder(c.orderId); if (!o) return TT('❌ অর্ডারটি পাইনি।', '❌ Order not found.');
+      await bizDb.ref('orders/' + o._k).update({ adminNote: String(c.note || '') });
+      note = TT(`✅ অর্ডার **${o.id}**-এ নোট সেভ হয়েছে।`, `✅ Note saved on order **${o.id}**.`);
+    } else return TT('❌ এই কমান্ডটি চিনতে পারিনি।', '❌ Unknown command.');
+    if (changed) { await bizRefresh(); renderAdminPanel(); }
+    return note;
+  } catch (e) { return '❌ ' + bizErrText(e); }
+}
+
+
+/* ===== Multi-provider AI engine ===== */
+const PROVIDERS = {
+  gemini:     { name: 'Google Gemini', type: 'gemini', model: 'gemini-3.5-flash-lite', hint: 'key: aistudio.google.com/app/apikey' },
+  groq:       { name: 'Groq (Llama, console.groq.com)', base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', hint: 'key: console.groq.com/keys (ছবি বোঝার জন্য vision মডেল লাগবে)' },
+  xai:        { name: 'xAI Grok (console.x.ai)', base: 'https://api.x.ai/v1', model: 'grok-4', hint: 'key: console.x.ai। মডেলের নাম না চললে console.x.ai-এর Models পেজ থেকে সঠিক নামটা বসান। ব্রাউজার থেকে সরাসরি কল ব্লক (CORS) হলে Groq ব্যবহার করুন।' },
+  nvidia:     { name: 'NVIDIA NIM', base: 'https://integrate.api.nvidia.com/v1', model: 'z-ai/glm-5.3-flash', hint: 'key: build.nvidia.com। ব্রাউজার থেকে ব্লক (CORS) হতে পারে; না চললে Groq ব্যবহার করুন।' },
+  openrouter: { name: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'nvidia/nemotron-3.5-lightning:free', hint: 'key: openrouter.ai/keys। ফ্রি মডেলের নামের শেষে :free থাকে।' },
+  mistral:    { name: 'Mistral', base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', hint: 'key: console.mistral.ai' },
+  arena:      { name: 'Arena (arena.ai)', base: 'https://api.arena.ai/v1', model: 'coding-router-preview', hint: 'key: platform.arena.ai (ওয়েটলিস্ট লাগতে পারে)' },
+  custom:     { name: 'Custom (OpenAI-compatible)', base: '', model: '', hint: 'যেকোনো OpenAI-compatible সার্ভিসের Base URL (শেষে /v1 সহ), key ও মডেলের নাম দিন।' }
+};
+let PROVIDER = 'gemini', ACTIVE_KEY = '', ACTIVE_MODEL = '', ACTIVE_BASE = '';
+function provKey(p) { return localStorage.getItem(uk('ira_key_' + p)) || (p === 'gemini' ? (localStorage.getItem(uk('ira_api_key')) || '') : ''); }
+function loadProvider() {
+  PROVIDER = localStorage.getItem(uk('ira_provider')) || 'gemini';
+  if (!PROVIDERS[PROVIDER]) PROVIDER = 'gemini';
+  GEMINI_API_KEY = vKeyGet();   // ভয়েসের জন্য আলাদা Gemini key
+  ACTIVE_KEY = provKey(PROVIDER);
+  ACTIVE_MODEL = localStorage.getItem(uk('ira_model_' + PROVIDER)) || PROVIDERS[PROVIDER].model;
+  ACTIVE_BASE = localStorage.getItem(uk('ira_custom_url')) || '';
+}
+function provShow(p) {
+  const P = PROVIDERS[p];
+  document.getElementById('api-key-input').value = provKey(p);
+  document.getElementById('prov-model').value = localStorage.getItem(uk('ira_model_' + p)) || P.model;
+  document.getElementById('prov-url').value = localStorage.getItem(uk('ira_custom_url')) || '';
+  document.getElementById('prov-url-wrap').style.display = p === 'custom' ? 'block' : 'none';
+  document.getElementById('prov-hint').textContent = P.hint;
+}
+function fillProviderUI() {
+  const sel = document.getElementById('prov-select');
+  sel.innerHTML = Object.keys(PROVIDERS).map(k => `<option value="${k}">${PROVIDERS[k].name}</option>`).join('');
+  sel.value = PROVIDER;
+  provShow(PROVIDER);
+  fillVoiceUI();
+}
+function provChange() { provShow(document.getElementById('prov-select').value); }
+function saveProvider(key) {
+  const p = document.getElementById('prov-select').value;
+  const model = document.getElementById('prov-model').value.trim() || PROVIDERS[p].model;
+  localStorage.setItem(uk('ira_provider'), p);
+  if (key) { localStorage.setItem(uk('ira_key_' + p), key); if (p === 'gemini') localStorage.setItem(uk('ira_api_key'), key); }
+  localStorage.setItem(uk('ira_model_' + p), model);
+  if (p === 'custom') localStorage.setItem(uk('ira_custom_url'), document.getElementById('prov-url').value.trim());
+  saveVoiceProvider();
+  loadProvider();
+}
+/* ভয়েসের জন্য আলাদা Gemini key (চ্যাটের key থেকে আলাদা জমা থাকে) */
+function vKeyGet() { return localStorage.getItem(uk('ira_vkey')) || provKey('gemini'); }
+function vModelGet() { return localStorage.getItem(uk('ira_vmodel')) || localStorage.getItem(uk('ira_vmodel_gemini')) || PROVIDERS.gemini.model; }
+function effCfg(v) {
+  const vk = vKeyGet();
+  if (v && vk) return { id: 'gemini', key: vk, model: vModelGet() };   // ভয়েস মোড = সবসময় Gemini
+  return { id: PROVIDER, key: ACTIVE_KEY, model: ACTIVE_MODEL };      // চ্যাট ও ব্যবসা = উপরের প্রোভাইডার
+}
+function voiceEngine() { return localStorage.getItem(uk('ira_voice_engine')) === 'eleven' ? 'eleven' : 'gemini'; }
+function voiceEngineShow() { document.getElementById('eleven-block').style.display = document.getElementById('voice-engine').value === 'eleven' ? 'block' : 'none'; }
+function fillVoiceUI() {
+  document.getElementById('vkey-input').value = vKeyGet();
+  document.getElementById('vmodel-input').value = vModelGet();
+  document.getElementById('voice-engine').value = voiceEngine();
+  document.getElementById('ekey-input').value = localStorage.getItem(uk('ira_ekey')) || '';
+  document.getElementById('evoice-input').value = localStorage.getItem(uk('ira_evoice')) || '';
+  document.getElementById('emodel-input').value = localStorage.getItem(uk('ira_emodel')) || '';
+  voiceEngineShow();
+}
+function saveVoiceProvider() {
+  const vk = document.getElementById('vkey-input').value.trim();
+  if (vk) localStorage.setItem(uk('ira_vkey'), vk);
+  localStorage.setItem(uk('ira_vmodel'), document.getElementById('vmodel-input').value.trim() || PROVIDERS.gemini.model);
+  localStorage.setItem(uk('ira_voice_engine'), document.getElementById('voice-engine').value === 'eleven' ? 'eleven' : 'gemini');
+  const ek = document.getElementById('ekey-input').value.trim();
+  if (ek) localStorage.setItem(uk('ira_ekey'), ek);
+  localStorage.setItem(uk('ira_evoice'), document.getElementById('evoice-input').value.trim());
+  localStorage.setItem(uk('ira_emodel'), document.getElementById('emodel-input').value.trim());
+  const w = document.getElementById('vkey-warn'); if (w) w.style.display = 'none';
+}
+const coolUntil = {};
+const bkK = (n, f) => n === 1 ? 'ira_bk_' + f : `ira_bk${n}_${f}`;
+function backupList() {
+  const out = [];
+  for (let n = 1; n <= 10; n++) {
+    const id = lsGet(bkK(n, 'provider'));
+    if (!id || !PROVIDERS[id]) continue;
+    const key = lsGet(bkK(n, 'key')) || provKey(id);
+    if (key) out.push({ id, key, model: lsGet(bkK(n, 'model')) || PROVIDERS[id].model, base: lsGet(bkK(n, 'url')), isBk: true, n });
+  }
+  return out;
+}
+async function readSSE(res, onData) {
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+  for (;;) {
+    const { done, value } = await rd.read();
+    buf += done ? '\n' : dec.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const l of lines) {
+      if (!l.startsWith('data:')) continue;
+      let j; try { j = JSON.parse(l.slice(5)); } catch (_) { continue; }
+      if (j.error) throw new Error(j.error.message || 'API Error');
+      onData(j);
+    }
+    if (done) return;
+  }
+}
+async function callOne(C, hist, isVoice, onText) {
+  const P = PROVIDERS[C.id], maxT = isVoice ? 400 : 2048, ctrl = new AbortController();
+  let tmo = setTimeout(() => ctrl.abort(), 40000);
+  const bump = () => { clearTimeout(tmo); tmo = setTimeout(() => ctrl.abort(), 30000); };
+  let hs = hist.slice(-12); while (hs.length && hs[0].role !== 'user') hs = hs.slice(1);
+  hs = hs.map((m, i) => ({ role: m.role, parts: m.parts.map(x => x.text == null ? (i === hs.length - 1 ? x : { text: '(ছবি ছিল)' }) : { text: x.text.replace(/Store State: .*\n/, () => i === hs.length - 1 ? `Store State: ${storeContext(C.id)}\n` : '') }) }));
+  let full = '', think = '';
+  const add = t => { if (t) { full += t; if (onText) onText(full); } };
+  try {
+    let res;
+    if (P.type === 'gemini') {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(C.model)}:${onText ? 'streamGenerateContent?alt=sse&' : 'generateContent?'}key=${encodeURIComponent(C.key)}`;
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ system_instruction: { parts: [{ text: systemText() }] }, contents: hs, generationConfig: { temperature: 0.7, maxOutputTokens: maxT } }) });
+    } else {
+      const base = (C.id === 'custom' ? (C.isBk ? C.base : ACTIVE_BASE) : P.base).replace(/\/+$/, '');
+      if (!base) throw new Error('Custom Base URL দিন।');
+      const msgs = [{ role: 'system', content: systemText() }, ...hs.map(m => {
+        const role = m.role === 'model' ? 'assistant' : 'user', text = m.parts.filter(x => x.text != null).map(x => x.text).join('\n');
+        const img = m.parts.find(x => x.inline_data);
+        return img ? { role, content: [{ type: 'text', text }, { type: 'image_url', image_url: { url: `data:${img.inline_data.mime_type};base64,${img.inline_data.data}` } }] } : { role, content: text };
+      })];
+      res = await fetch(base + '/chat/completions', { method: 'POST', signal: ctrl.signal,
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + C.key },
+        body: JSON.stringify({ model: C.model, messages: msgs, temperature: 0.7, max_tokens: Math.min(maxT, 1024), stream: !!onText }) });
+    }
+    const take = d => {
+      bump();
+      if (P.type === 'gemini') return add((d.candidates?.[0]?.content?.parts || []).filter(x => x.text && !x.thought).map(x => x.text).join(''));
+      const m = d.choices?.[0]?.delta || d.choices?.[0]?.message || {};
+      think += m.reasoning_content || ''; add(m.content);
+    };
+    if (!res.ok) {
+      let d = {}; try { d = await res.json(); } catch (_) {}
+      d = Array.isArray(d) ? d[0] || {} : d;
+      throw new Error((d.error && (d.error.message || d.error)) || d.message || ('HTTP ' + res.status));
+    }
+    if ((res.headers.get('content-type') || '').includes('event-stream')) await readSSE(res, take);
+    else take(await res.json());
+    return full || think || '...';
+  } catch (e) {
+    if (e.name === 'TypeError') throw new Error('সংযোগ ব্যর্থ। ইন্টারনেট চেক করুন, অথবা এই সার্ভিস ব্রাউজার থেকে কল ব্লক করছে (CORS)।');
+    throw e;
+  } finally { clearTimeout(tmo); }
+}
+async function callAI(hist, isVoice, onText, onSwitch) {
+  const list = [effCfg(isVoice), ...backupList()].filter(c => c && c.key);
+  if (!list.length) throw new Error(TT('সেটিংসে গিয়ে আপনার API Key দিন।', 'Add your API key in Settings first.'));
+  const ck = c => c.id + c.model + String(c.key).slice(-6);
+  list.sort((a, b) => (coolUntil[ck(a)] > Date.now()) - (coolUntil[ck(b)] > Date.now()));
+  const errs = [];
+  for (let i = 0; i < list.length; i++) {
+    try { return { text: await callOne(list[i], hist, isVoice, onText), backup: list[i].isBk ? list[i].id : null }; }
+    catch (e) {
+      errs.push(e);
+      if (/429|quota|rate.?limit|RESOURCE_EXHAUSTED/i.test(e.message)) coolUntil[ck(list[i])] = Date.now() + 60000;
+      if (i < list.length - 1 && onSwitch) onSwitch();
+    }
+  }
+  if (errs.length === 1) throw errs[0];
+  throw new Error(errs.map(e => e.message).join(' | '));
+}
+
+/* ===== Login (Firebase Auth) + per-user data ===== */
+function loadUserData() {
+  loadProvider();
+  ADMIN_WEBHOOK_URL = localStorage.getItem(uk('ira_webhook_url')) || '';
+  try { storeDB = JSON.parse(localStorage.getItem(uk('ira_store_db'))) || defaultStore(); } catch (_) { storeDB = defaultStore(); }
+  fillProviderUI();
+  document.getElementById('webhook-url-input').value = ADMIN_WEBHOOK_URL;
+  renderAdminPanel();
+  loadExtra();
+  bizRestore();
+  if (!ACTIVE_KEY) {
+    document.getElementById('apiNote').style.display = 'block';
+    openModal('settingsModal');
+  } else document.getElementById('apiNote').style.display = 'none';
+}
+function togglePw(id, btn) {
+  const el = document.getElementById(id);
+  const show = el.type === 'password';
+  el.type = show ? 'text' : 'password';
+  btn.classList.toggle('on', show);
+  btn.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+}
+function setAuthMode(m) {
+  authMode = m;
+  document.getElementById('confirmWrap').style.display = m === 'signup' ? 'block' : 'none';
+  ['authPass', 'authPass2'].forEach((id, i) => {
+    const el = document.getElementById(id); el.type = 'password';
+    const b = el.parentElement.querySelector('.eye-btn'); b.classList.remove('on'); b.innerHTML = '<i class="fa-regular fa-eye"></i>';
+  });
+  document.getElementById('authPass2').value = '';
+  document.getElementById('tabLogin').classList.toggle('active', m === 'login');
+  document.getElementById('tabSignup').classList.toggle('active', m === 'signup');
+  document.getElementById('authBtn').textContent = m === 'login' ? 'লগইন করুন' : 'অ্যাকাউন্ট খুলুন';
+  document.getElementById('authPass').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('authErr').textContent = '';
+}
+const AUTH_ERR = {
+  'auth/invalid-email': 'ইমেইলটি সঠিক নয়।', 'auth/missing-password': 'পাসওয়ার্ড লিখুন।',
+  'auth/invalid-credential': 'ইমেইল বা পাসওয়ার্ড ভুল।', 'auth/wrong-password': 'পাসওয়ার্ড ভুল।', 'auth/user-not-found': 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই।',
+  'auth/email-already-in-use': 'এই ইমেইলে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।', 'auth/weak-password': 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।',
+  'auth/network-request-failed': 'ইন্টারনেট সংযোগে সমস্যা।', 'auth/too-many-requests': 'অনেকবার চেষ্টা হয়েছে, একটু পরে আবার করুন।'
+};
+async function authSubmit() {
+  const email = document.getElementById('authEmail').value.trim();
+  const pass = document.getElementById('authPass').value;
+  const err = document.getElementById('authErr');
+  const btn = document.getElementById('authBtn');
+  err.textContent = '';
+  if (!fbAuth) { err.textContent = 'Firebase এখনো যুক্ত করা হয়নি।'; return; }
+  if (!email || !pass) { err.textContent = 'ইমেইল ও পাসওয়ার্ড দিন।'; return; }
+  if (authMode === 'signup' && pass !== document.getElementById('authPass2').value) { err.textContent = 'দুটি পাসওয়ার্ড মিলছে না।'; return; }
+  if (authMode === 'signup' && pass.length < 6) { err.textContent = 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দিন।'; return; }
+  btn.disabled = true;
+  try {
+    if (authMode === 'login') await fbAuth.signInWithEmailAndPassword(email, pass);
+    else await fbAuth.createUserWithEmailAndPassword(email, pass);
+  } catch (e) { err.textContent = AUTH_ERR[e.code] || ('সমস্যা: ' + (e.code || e.message)); }
+  btn.disabled = false;
+}
+async function authReset() {
+  const email = document.getElementById('authEmail').value.trim();
+  const err = document.getElementById('authErr');
+  if (!fbAuth) { err.textContent = 'Firebase এখনো যুক্ত করা হয়নি।'; return; }
+  if (!email) { err.textContent = 'আগে ইমেইল লিখুন, তারপর এখানে চাপুন।'; return; }
+  try { await fbAuth.sendPasswordResetEmail(email); err.style.color = '#86efac'; err.textContent = 'পাসওয়ার্ড রিসেটের লিংক ইমেইলে পাঠানো হয়েছে।'; }
+  catch (e) { err.style.color = '#fca5a5'; err.textContent = AUTH_ERR[e.code] || ('সমস্যা: ' + (e.code || e.message)); }
+}
+function authSkip() {
+  document.getElementById('authOverlay').style.display = 'none';
+  loadUserData();
+}
+async function authSubmitGuard() {}
+function authLogout() { try { bizAuth && bizAuth.signOut(); } catch (_) {} if (fbAuth) fbAuth.signOut().then(() => location.reload()); }
+function initAuth() {
+  const ready = FIREBASE_CONFIG.apiKey && typeof firebase !== 'undefined';
+  if (!ready) {
+    document.getElementById('authOverlay').style.display = 'flex';
+    document.getElementById('authNotice').style.display = 'block';
+    document.getElementById('authSkip').style.display = 'inline-block';
+    return;
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  fbAuth = firebase.auth();
+  document.getElementById('authOverlay').style.display = 'flex';
+  fbAuth.onAuthStateChanged((u) => {
+    if (u) {
+      CURRENT_UID = u.uid;
+      document.getElementById('authOverlay').style.display = 'none';
+      document.getElementById('userBox').style.display = 'block';
+      document.getElementById('userBox').textContent = u.email;
+      document.getElementById('logoutBtn').style.display = 'flex';
+      loadUserData();
+      if (typeof pushAutoInit === 'function') pushAutoInit();
+    } else {
+      CURRENT_UID = '';
+      document.getElementById('authOverlay').style.display = 'flex';
+    }
+  });
+}
+
+/* ===== নতুন ফিচার: চ্যাট সেভ, কাজের তালিকা, কনফার্ম, সতর্কতা, রিপোর্ট, নিয়ম ===== */
+let busy = false, askSet = null, curChat = null, chats = [], actLog = [], salesCache = null, salesDays = 1, salesRun = 0;
+const WELCOME_HTML = document.getElementById('welcome-screen').outerHTML;
+const lsGet = k => localStorage.getItem(uk(k)) || '';
+function lsSet(k, v) { try { localStorage.setItem(uk(k), v); return true; } catch (_) { return false; } }
+const lsJson = k => { try { return JSON.parse(lsGet(k)) || []; } catch (_) { return []; } };
+function saveList(k, list, max) { let a = list.slice(0, max); while (!lsSet(k, JSON.stringify(a)) && a.length) a = a.slice(0, -1); }
+
+function showWelcome() {
+  const box = document.getElementById('chat-container'); box.innerHTML = WELCOME_HTML;
+  box.querySelectorAll('img[data-logo]').forEach(i => i.src = LOGO_SRC); setLanguage(currentLang);
+}
+let _scT = null;
+function saveChats() { clearTimeout(_scT); _scT = setTimeout(saveChatsNow, 400); }
+function flushChats() { if (_scT) { clearTimeout(_scT); _scT = null; saveChatsNow(); } }
+window.addEventListener('pagehide', flushChats);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushChats(); });
+function saveChatsNow() {
+  _scT = null;
+  if (!curChat) return;
+  curChat.hist = chatHistory.slice(-12).map(m => ({ role: m.role, parts: m.parts.map(x => x.text == null ? { text: '(ছবি ছিল)' } : { text: x.text.replace(/Store State: .*\n/, '') }) }));
+  chats = [curChat, ...chats.filter(c => c.id !== curChat.id)];
+  saveList('ira_chats', chats, 30); lsSet('ira_active', curChat.id); renderChatList();
+}
+function saveMsg(m) {
+  if (!curChat) curChat = { id: 'c' + Date.now(), title: String(m.t).replace(/[*#]/g, '').slice(0, 40), ts: Date.now(), msgs: [], hist: [] };
+  curChat.msgs = [...curChat.msgs, m].slice(-60); curChat.ts = Date.now(); saveChats();
+}
+function openChat(id) {
+  if (busy) return;
+  flushChats();
+  const c = chats.find(x => x.id === id); if (!c) return;
+  curChat = c; askSet = null; chatHistory = JSON.parse(JSON.stringify(c.hist || []));
+  document.getElementById('chat-container').innerHTML = '';
+  c.msgs.forEach(m => appendMessage(m.r, m.t, m.img, m.gen, { logs: m.logs }));
+  lsSet('ira_active', id); toggleDrawer(false);
+}
+function renderChatList() {
+  const el = document.getElementById('chatList'); el.innerHTML = '';
+  chats.forEach(c => {
+    const row = document.createElement('div'); row.className = 'admin-item';
+    row.innerHTML = `<span style="flex:1;cursor:pointer">${esc(c.title)}<br><small style="color:var(--muted)">${new Date(c.ts).toLocaleString(currentLang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></span><button class="c-icon" aria-label="delete"><i class="fa-solid fa-trash"></i></button>`;
+    row.querySelector('span').onclick = () => openChat(c.id);
+    row.querySelector('button').onclick = () => {
+      if (busy) return;
+      chats = chats.filter(x => x.id !== c.id); saveList('ira_chats', chats, 30);
+      if (curChat && curChat.id === c.id) clearChat(); else renderChatList();
+    };
+    el.appendChild(row);
+  });
+  if (!chats.length) el.innerHTML = `<small style="color:var(--muted)">${TT('এখনো কোনো চ্যাট নেই', 'No chats yet')}</small>`;
+}
+
+function extractCmds(s) {
+  const out = []; let i = 0;
+  while ((i = s.indexOf('[ADMIN_CMD:', i)) >= 0) {
+    let d = 0, q = false, j = i + 11;
+    for (; j < s.length; j++) {
+      const ch = s[j];
+      if (q) { if (ch === '\\') j++; else if (ch === '"') q = false; }
+      else if (ch === '"') q = true; else if (ch === '{') d++; else if (ch === '}' && --d === 0) break;
+    }
+    if (s[j + 1] === ']') out.push({ raw: s.slice(i, j + 2), json: s.slice(i + 11, j + 1) });
+    i += 11;
+  }
+  return out;
+}
+function visibleText(s) {
+  extractCmds(s).forEach(m => s = s.replace(m.raw, ''));
+  return s.replace(/\[GENERATE_IMAGE:[^\]]*\]/g, '').replace(/\[(ADMIN_CMD|GENERATE_IMAGE)[\s\S]*$/, '').replace(/\[[A-Z_]*$/, '');
+}
+
+/* কাজের তালিকা ও Undo: পরিবর্তনের আগে-পরের ডেটা মিলিয়ে রাখা হয় */
+async function readRec(p) {
+  if (bizReady()) return (await bizDb.ref(p).once('value')).val();
+  if (p === 'banner') return storeDB.banner;
+  const [col, id] = p.split('/'), x = storeDB[col].find(r => String(r.id) === id);
+  return x ? { ...x } : null;
+}
+function listPaths() {
+  if (bizReady()) return [...bizData.products.map(x => 'products/' + x._k), ...bizData.banners.map(x => 'banners/' + x._k)];
+  return storeDB.products.map(x => 'products/' + x.id);
+}
+function targets(c) {
+  const a = String(c.action), all = String(c.orderId).toUpperCase() === 'ALL' || a === 'CONFIRM_ORDERS';
+  if (/^ADD_|CHECK|SALES/.test(a)) return [];
+  if (bizReady()) {
+    if (/BANNER/.test(a)) { const b = bizData.banners.find(x => x.id === c.bannerId || x._k === c.bannerId) || bizData.banners[0]; return b ? ['banners/' + b._k] : []; }
+    if (/ORDER|PAYMENT/.test(a)) { const o = all ? bizData.orders.filter(x => c.keys ? c.keys.includes(x._k) : x.status === 'Processing') : [bizFindOrder(c.orderId)].filter(Boolean); return o.map(x => 'orders/' + x._k); }
+    const f = bizFindProduct(c); return f.p ? ['products/' + f.p._k] : [];
+  }
+  if (/BANNER/.test(a)) return ['banner'];
+  if (/ORDER|PAYMENT/.test(a)) return storeDB.orders.filter(x => all || String(x.id).toLowerCase() === String(c.orderId).toLowerCase()).map(x => 'orders/' + x.id);
+  const p = demoFind(c); return p ? ['products/' + p.id] : [];
+}
+async function runCmd(c) {
+  try {
+    if (bizReady() && (!bizData || Date.now() - bizAt > 90000)) await bizRefresh();
+    const paths = targets(c), before = await Promise.all(paths.map(readRec)), had = listPaths();
+    const note = await executeAdminCommand(c);
+    const ops = [];
+    for (let i = 0; i < paths.length; i++) {
+      const p = paths[i], b = before[i], a = await readRec(p);
+      if (JSON.stringify(a) === JSON.stringify(b)) continue;
+      if (a == null || typeof a !== 'object') ops.push({ p, b, a: a ?? null });
+      else Object.keys({ ...a, ...b }).forEach(f => { if (JSON.stringify(a[f]) !== JSON.stringify(b[f])) ops.push({ p, f, b: b[f] ?? null, a: a[f] ?? null }); });
+    }
+    if (/^ADD_/.test(c.action)) for (const p of listPaths().filter(x => !had.includes(x))) ops.push({ p, b: null, added: true });
+    if (!ops.length) return { note };
+    const e = { id: 'a' + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), text: String(note).replace(/[*✅]/g, '').trim(), shop: bizReady() ? bizCfg.projectId : '', ops };
+    actLog.unshift(e); actLog = actLog.slice(0, 40); saveList('ira_actlog', actLog, 40);
+    return { note, logId: e.id };
+  } catch (e) { return { note: '❌ ' + bizErrText(e) }; }
+}
+async function undoAction(id) {
+  const e = actLog.find(x => x.id === id);
+  if (!e) return TT('❌ এই কাজটি তালিকায় নেই।', '❌ Entry not found.');
+  if (e.undone) return TT('এটি আগেই Undo করা হয়েছে।', 'Already undone.');
+  if (e.shop !== (bizReady() ? bizCfg.projectId : '')) return TT('❌ যে দোকানে বদলানো হয়েছিল সেটি সংযুক্ত করুন।', '❌ Connect the same shop first.');
+  try {
+    for (const o of e.ops) {
+      if (o.added) continue;
+      const cur = await readRec(o.p), v = o.f ? (cur ? cur[o.f] ?? null : undefined) : cur ?? null;
+      if (JSON.stringify(v) !== JSON.stringify(o.a)) return TT('❌ এর পরে তথ্যটি আবার বদলেছে, তাই Undo করা হলো না। আগে পরের পরিবর্তনটা Undo করুন।', '❌ Changed again since then, so not undone.');
+    }
+    if (bizReady()) {
+      const up = {}; e.ops.forEach(o => up[o.f ? o.p + '/' + o.f : o.p] = o.b);
+      await bizDb.ref().update(up); await bizRefresh();
+    } else {
+      e.ops.forEach(o => {
+        if (o.p === 'banner') { storeDB.banner = o.b; return; }
+        const [col, rid] = o.p.split('/'), x = storeDB[col].find(r => String(r.id) === rid);
+        if (o.f) { if (x) x[o.f] = o.b; }
+        else if (o.b) storeDB[col].push(o.b); else storeDB[col] = storeDB[col].filter(r => r !== x);
+      });
+      saveStoreDB();
+    }
+    e.undone = true; saveList('ira_actlog', actLog, 40); renderAdminPanel(); renderLog();
+    const msg = TT('↩️ Undo হয়েছে: ', '↩️ Undone: ') + e.text;
+    const last = chatHistory[chatHistory.length - 1]; if (last && last.role === 'model') last.parts[0].text += `\n(${msg})`;
+    return msg;
+  } catch (ex) { return '❌ ' + bizErrText(ex); }
+}
+function renderLog() {
+  const el = document.getElementById('logList'); el.innerHTML = '';
+  actLog.forEach(e => {
+    const row = document.createElement('div'); row.className = 'admin-item'; row.style.gap = '10px';
+    row.innerHTML = `<div>${esc(e.text)}<br><small style="color:var(--muted)">${new Date(e.ts).toLocaleString(currentLang === 'bn' ? 'bn-BD' : 'en-GB')}</small></div>`;
+    const b = chip(row, 'fa-solid fa-rotate-left', e.undone ? TT('করা হয়েছে', 'Undone') : 'Undo', async () => { b.disabled = true; const r = await undoAction(e.id); closeModal('logModal'); appendMessage('ai', r, null, null, { save: true }); });
+    b.disabled = !!e.undone; b.style.flexShrink = 0; el.appendChild(row);
+  });
+  if (!actLog.length) el.innerHTML = `<small style="color:var(--muted)">${TT('এখনো কোনো পরিবর্তন হয়নি', 'No changes yet')}</small>`;
+}
+function openLog() { toggleDrawer(false); closeModal('adminModal'); renderLog(); openModal('logModal'); }
+
+/* কনফার্ম / বাতিল */
+const needsConfirm = c => /^(DELETE_|CONFIRM_ORDERS)/.test(c.action) || (c.action === 'ORDER_STATUS' && String(c.orderId).toUpperCase() === 'ALL');
+function yesNo(t) {
+  const s = t.toLowerCase().replace(/\u0981/g, '').replace(/[।.!?,]/g, '').replace(/\s+/g, ' ').trim();
+  if (['হ্যা', 'জি হ্যা', 'হ্যা করুন', 'হ্যা করো', 'হ্যা মুছে দাও', 'হ্যা মুছে ফেলো', 'কনফার্ম', 'নিশ্চিত', 'নিশ্চিত করুন', 'yes', 'confirm', 'yes delete'].includes(s)) return true;
+  if (['না', 'না থাক', 'থাক', 'বাতিল', 'ক্যান্সেল', 'no', 'cancel'].includes(s)) return false;
+  return null;
+}
+async function prepareConfirm(c) {
+  const ask = (cmd, label) => ({ cmd: { ...cmd, confirmed: true }, label: '⚠️ ' + label });
+  if (bizReady()) await bizRefresh();
+  if (c.action === 'DELETE_PRODUCT') {
+    let p;
+    if (bizReady()) { const f = bizFindProduct(c); if (f.err) return { err: '❌ ' + f.err }; p = f.p; } else p = demoFind(c);
+    if (!p) return { err: TT('❌ প্রোডাক্টটি পাইনি।', '❌ Product not found.') };
+    return ask({ action: c.action, productId: bizReady() ? p._k : p.id }, TT(`**"${p.name}"** (৳${p.price}) মুছে ফেলবেন?`, `Delete **"${p.name}"** (৳${p.price})?`));
+  }
+  if (c.action === 'DELETE_BANNER') {
+    const b = bizReady() && bizData.banners.find(x => x.id === c.bannerId || x._k === c.bannerId);
+    return b ? ask({ action: c.action, bannerId: b._k }, TT(`ব্যানার **"${b.title || b.id}"** মুছে ফেলবেন?`, `Delete banner **"${b.title || b.id}"**?`)) : { err: TT('❌ ব্যানারটি পাইনি।', '❌ Banner not found.') };
+  }
+  const st = c.action === 'CONFIRM_ORDERS' ? 'Confirmed' : c.status;
+  const list = bizReady() ? bizData.orders.filter(o => o.status === 'Processing' && st !== 'Processing') : storeDB.orders.filter(o => c.action === 'CONFIRM_ORDERS' ? o.status === 'Pending' : ['Pending', 'Confirmed', 'Processing'].includes(o.status) && o.status !== st);
+  if (!list.length) return { err: TT('বদলানোর মতো কোনো অর্ডার নেই।', 'No orders to change.') };
+  return ask(bizReady() ? { ...c, keys: list.map(o => o._k) } : c, TT(`**${list.length}টি** অর্ডার **${st}** করবেন?`, `Set **${list.length}** order(s) to **${st}**?`));
+}
+async function resolveAsk(set, ok) {
+  if (set.done || busy) return '';
+  set.done = true; if (askSet === set) askSet = null;
+  set.el.querySelectorAll('.msg-actions button').forEach((b, i) => { if (i > 1) b.remove(); });
+  const logs = []; let out;
+  if (!ok) out = TT('বাতিল করা হয়েছে। কিছু বদলায়নি।', 'Cancelled. Nothing changed.');
+  else if (Date.now() - set.ts > 600000) out = TT('সময় শেষ, আবার বলুন।', 'Expired, please ask again.');
+  else {
+    busy = true; const notes = [];
+    for (const c of set.cmds) { const x = await runCmd(c); notes.push(x.note); if (x.logId) logs.push(x.logId); }
+    busy = false; out = notes.join('\n\n');
+  }
+  const last = chatHistory[chatHistory.length - 1]; if (last && last.role === 'model') last.parts[0].text += `\n(অ্যাপের ফলাফল: ${out})`;
+  appendMessage('ai', out, null, null, { save: true, logs });
+  return out;
+}
+
+/* নতুন অর্ডার ও কম স্টক */
+const lowLimit = () => Number(lsGet('ira_low') || 5);
+const isLow = p => p.active !== false && p.stock != null && p.stock !== '' && Number(p.stock) <= lowLimit();
+async function bizAlerts(onlyNew) {
+  if (!bizReady() || !bizData) return;
+  const k = 'ira_seen_' + bizCfg.projectId, seen = lsJson(k), all = bizData.orders;
+  const fresh = lsGet(k) ? all.filter(o => !seen.includes(o._k)) : all.filter(o => ['Processing', 'Pending'].includes(o.status));
+  saveList(k, [...new Set([...all.map(o => o._k), ...seen])], 200);
+  if (onlyNew === true && !fresh.length) return;
+  const unpaid = all.filter(o => o.paymentStatus === 'Pending Verification').length, low = bizData.products.filter(isLow), lines = [];
+  if (fresh.length) lines.push(TT(`🛎️ **${fresh.length}টি** নতুন অর্ডার`, `🛎️ **${fresh.length}** new order(s)`));
+  if (unpaid) lines.push(TT(`💳 **${unpaid}টির** পেমেন্ট যাচাই বাকি`, `💳 **${unpaid}** payment(s) to verify`));
+  if (low.length) lines.push(TT('📦 স্টক কম: ', '📦 Low stock: ') + low.slice(0, 6).map(p => `${p.name} (${p.stock})`).join(', ') + (low.length > 6 ? ' …' : ''));
+  if (lines.length) appendMessage('ai', lines.join('\n\n'), null, null, { actions: [{ icon: 'fa-solid fa-store', label: TT('অ্যাডমিন প্যানেল', 'Admin Panel'), fn: () => openModal('adminModal') }] });
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !bizReady() || busy || Date.now() - bizAt < 120000) return;
+  try { await bizRefresh(); bizAlerts(true); } catch (_) {}
+});
+
+/* বিক্রির রিপোর্ট */
+function orderTime(o) {
+  for (let v of [o.createdAt, o.date]) {
+    if (/^\d+$/.test(v)) v = Number(v);
+    const t = typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v);
+    if (t) return t;
+  }
+  return 0;
+}
+const money = v => Number(String(v ?? 0).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[^\d.]/g, '')) || 0;
+async function salesOrders() {
+  if (!bizReady()) return storeDB.orders.map(o => ({ ...o, createdAt: o.createdAt || Date.now(), items: [{ name: o.item, qty: 1 }] }));
+  if (!salesCache || Date.now() - salesCache.at > 60000) {
+    const s = await bizDb.ref('orders').orderByChild('createdAt').limitToLast(500).once('value');
+    salesCache = { at: Date.now(), list: Object.values(s.val() || {}) };
+  }
+  return salesCache.list;
+}
+function dayStart(back) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - back); return d.getTime(); }
+function summarize(list, days) {
+  const ok = list.filter(o => o.status !== 'Cancelled' && o.paymentStatus !== 'Rejected');
+  const sel = ok.filter(o => orderTime(o) >= dayStart(days - 1)), top = {};
+  sel.forEach(o => Object.values(o.items || {}).forEach(i => top[i.name] = (top[i.name] || 0) + (Number(i.qty) || 1)));
+  const week = [6, 5, 4, 3, 2, 1, 0].map(b => ({ d: new Date(dayStart(b)), v: ok.filter(o => orderTime(o) >= dayStart(b) && (!b || orderTime(o) < dayStart(b - 1))).reduce((s, o) => s + money(o.total), 0) }));
+  return { total: sel.reduce((s, o) => s + money(o.total), 0), count: sel.length, top: Object.entries(top).sort((a, b) => b[1] - a[1]).slice(0, 5), week };
+}
+const rangeName = d => d === 1 ? TT('আজ', 'Today') : d === 7 ? TT('৭ দিন', '7 days') : TT('৩০ দিন', '30 days');
+async function salesText(range) {
+  const days = range === '30d' ? 30 : range === '7d' ? 7 : 1, r = summarize(await salesOrders(), days);
+  return `📈 **${rangeName(days)}:** ৳${r.total} (${r.count} ${TT('টি অর্ডার', 'orders')})` + (bizReady() ? '' : TT(' · ডেমো ডেটা', ' · demo data')) + (r.top.length ? '\n\n' + r.top.map(t => `- ${t[0]} × ${t[1]}`).join('\n') : '');
+}
+async function renderSales() {
+  const el = document.getElementById('salesReport'), run = ++salesRun;
+  let r; try { r = summarize(await salesOrders(), salesDays); } catch (e) { el.textContent = bizErrText(e); return; }
+  if (run !== salesRun) return;
+  const max = Math.max(1, ...r.week.map(w => w.v)), tm = r.top.length ? r.top[0][1] : 1;
+  el.innerHTML = `<div class="auth-tabs" style="grid-template-columns:1fr 1fr 1fr">${[1, 7, 30].map(d => `<button class="${d === salesDays ? 'active' : ''}" onclick="salesDays=${d};renderSales()">${rangeName(d)}</button>`).join('')}</div>
+    <div class="stat-box"><span>৳${r.total}</span><small>${r.count} ${TT('টি অর্ডার (বাতিল বাদে)', 'orders (excluding cancelled)')}${bizReady() ? '' : TT(' · ডেমো', ' · demo')}</small></div>
+    <div class="bars">${r.week.map(w => `<div title="৳${w.v}"><small>${w.v || ''}</small><i style="height:${Math.round(w.v / max * 60) + 2}px"></i><small>${w.d.toLocaleDateString(currentLang === 'bn' ? 'bn-BD' : 'en-GB', { weekday: 'short' })}</small></div>`).join('')}</div>
+    ${r.top.map(t => `<div class="hbar"><span>${esc(t[0])} × ${t[1]}</span><i style="width:${Math.round(t[1] / tm * 100)}%"></i></div>`).join('')}`;
+}
+
+/* দোকানের নিয়ম ও ব্যাকআপ সেটিংস */
+function systemText() {
+  const r = lsGet('ira_rules');
+  return SYSTEM_INSTRUCTION + (r ? `\nSHOP RULES (written by the shop owner; always follow them for anything about the shop, delivery, returns, prices, orders or customer replies):\n${r}\n` : '');
+}
+function buildBkUI() {
+  const opts = `<option value="">— খালি —</option>` + Object.keys(PROVIDERS).map(k => `<option value="${k}">${PROVIDERS[k].name}</option>`).join('');
+  let h = '';
+  for (let n = 1; n <= 10; n++) h += `<details class="bk-slot"><summary>ব্যাকআপ ${n} <span id="bk-st-${n}"></span></summary>
+    <div class="form-group"><select id="bk-prov-${n}" class="form-control" onchange="bkShow(${n})">${opts}</select></div>
+    <div class="form-group"><input type="text" id="bk-url-${n}" class="form-control" placeholder="Base URL"></div>
+    <div class="form-group"><input type="password" id="bk-key-${n}" class="form-control" placeholder="API Key"></div>
+    <div class="form-group"><input type="text" id="bk-model-${n}" class="form-control" placeholder="মডেলের নাম"></div></details>`;
+  document.getElementById('bk-list').innerHTML = h;
+}
+function bkShow(n) {
+  const id = document.getElementById('bk-prov-' + n).value;
+  document.getElementById('bk-model-' + n).value = (id === lsGet(bkK(n, 'provider')) && lsGet(bkK(n, 'model'))) || (PROVIDERS[id] || {}).model || '';
+  document.getElementById('bk-url-' + n).style.display = id === 'custom' ? 'block' : 'none';
+  document.getElementById('bk-st-' + n).textContent = id ? '• ' + PROVIDERS[id].name : '';
+}
+function saveExtra() {
+  const v = i => document.getElementById(i).value.trim();
+  lsSet('ira_rules', v('shopRules')); lsSet('ira_low', v('lowStock'));
+  for (let n = 1; n <= 10; n++) { lsSet(bkK(n, 'provider'), v('bk-prov-' + n)); lsSet(bkK(n, 'key'), v('bk-key-' + n)); lsSet(bkK(n, 'model'), v('bk-model-' + n)); lsSet(bkK(n, 'url'), v('bk-url-' + n)); }
+}
+function loadExtra() {
+  const set = (i, v) => document.getElementById(i).value = v;
+  buildBkUI();
+  for (let n = 1; n <= 10; n++) { set('bk-prov-' + n, lsGet(bkK(n, 'provider'))); bkShow(n); set('bk-key-' + n, lsGet(bkK(n, 'key'))); set('bk-url-' + n, lsGet(bkK(n, 'url'))); }
+  set('shopRules', lsGet('ira_rules')); set('lowStock', lsGet('ira_low') || 5);
+  chats = lsJson('ira_chats'); actLog = lsJson('ira_actlog');
+  const active = lsGet('ira_active'); curChat = null; chatHistory = [];
+  if (chats.some(c => c.id === active)) openChat(active);
+  renderChatList();
+}
+
+setLanguage(currentLang);
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAuth); else initAuth();
+
+/* ===== Push Notification (FCM): দোকানের খবর ফোনে ===== */
+const PUSH_VAPID = "BLp4edIbmMk2Q1FGlnOqYs2nGmKLoPx5DvPz0Jlf7XdoQvx9VoyggYbfyIbyLZaS53gk2pLfNEthUbAsf8TE7dg";
+const PUSH_API = '/.netlify/functions/ira-push';
+async function pushCall(body) {
+  if (!fbAuth || !fbAuth.currentUser) throw new Error('login');
+  const idToken = await fbAuth.currentUser.getIdToken();
+  const r = await fetch(PUSH_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, idToken }) });
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (_) { throw new Error('সার্ভার ফাংশন সাড়া দেয়নি (HTTP ' + r.status + ')' + (r.status === 404 ? ' - ফাংশন ডিপ্লয় হয়নি' : '')); }
+}
+async function enablePush(silent) {
+  const say = (m) => { if (!silent) appendMessage('ai', m); };
+  try {
+    if (!fbAuth || !fbAuth.currentUser) return say('আগে লগইন করুন।');
+    if (!('serviceWorker' in navigator) || !('Notification' in window) || !firebase.messaging.isSupported()) return say('এই ব্রাউজারে নোটিফিকেশন চলে না। আইফোনে হলে অ্যাপটি "Add to Home Screen" করে খুলুন।');
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return say('নোটিফিকেশনের অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিংস থেকে Allow করুন।');
+    const reg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    await navigator.serviceWorker.ready;
+    const token = await firebase.messaging().getToken({ vapidKey: PUSH_VAPID, serviceWorkerRegistration: reg });
+    if (!token) return say('টোকেন পাওয়া যায়নি, আবার চেষ্টা করুন।');
+    const r = await pushCall({ action: 'device', token });
+    if (!r.ok) return say('নোটিফিকেশন চালু করা যায়নি। সার্ভার ফাংশন ঠিকমতো বসেছে কি না দেখুন।');
+    say('🔔 নোটিফিকেশন চালু হয়েছে। এখন থেকে দোকানের নতুন খবর এই ফোনে আসবে।');
+    if (bizReady()) pushRegisterShop();
+  } catch (e) { say('নোটিফিকেশন চালু করতে সমস্যা: ' + (e.message || e)); }
+}
+function pushAutoInit() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  setTimeout(() => enablePush(true), 1500);
+}
+async function pushRegisterShop(quiet) {
+  try {
+    if (!bizReady() || !bizCfg || !bizAuth || !bizAuth.currentUser || !fbAuth || !fbAuth.currentUser) return;
+    const shopIdToken = await bizAuth.currentUser.getIdToken();
+    await pushCall({ action: 'shop', shopApiKey: bizCfg.apiKey, databaseURL: bizCfg.databaseURL, shopIdToken, shopRefreshToken: bizAuth.currentUser.refreshToken });
+  } catch (_) {}
+}
+</script>
+</body>
+</html>
